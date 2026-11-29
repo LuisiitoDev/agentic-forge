@@ -41,11 +41,17 @@ Failure:
 - A result that is missing, malformed, or out of scope stops the flow and nothing is delivered (fail closed).
 - Whether a stopped request can be retried, and how, is an open question below.
 
+Decided:
+
+- The Coder may change only the paths listed in the approved plan. The orchestrator rejects any patch that touches another path.
+- The delivery step validates the result's schema, the patch paths (against the approved plan), and the patch size.
+- The agents are written in Python. The SDK they use is not decided (see open questions).
+
 Open questions for this section:
 
-- Is the Planner's list of paths the only scope for the Coder? **Not decided.**
-- Which result fields does the delivery step validate? **Not decided.**
-- How does the agent runtime run each agent, and how is its network and file access limited? **To verify.**
+- Which SDK runs the agents? **Not decided.**
+- What is the patch size limit? **Not decided.**
+- How is each agent's network and file access limited in the chosen runtime? **To verify** once the SDK is chosen.
 
 ## Scope
 
@@ -62,11 +68,11 @@ In scope:
 
 In scope:
 
-- Support one target repository.
+- Support one target repository: a new, empty repository created for this project.
 - Add a caller workflow in that target repository.
 - Build a deterministic orchestrator.
 - Add the first agent.
-- Require a human approval label before proceeding past the plan.
+- Require the `ready-for-dev` label, added by a human with write access who did not open the request, before proceeding past the plan.
 - Add a delivery job that validates results before writing to GitHub.
 - Check the engine logic with tests that use a fake GitHub client.
 
@@ -94,8 +100,16 @@ Specific retry behavior and limits remain undecided until recorded in an ADR.
 
 ## Open questions
 
+Decided:
+
+- The first target repository is a new, empty repository created for this project.
+- A request starts with the `forge` label. Plan approval is the `ready-for-dev` label. Both are the labels used by Agentic Forge.
+- Retry behavior and operational limits will be recorded in an architecture decision record (ADR) during Phase 3.
+
+Open questions:
+
 - What is the project name? **Not decided.**
-- Which repositories will be the first and second targets? **Not decided.**
-- What exact label names will start a request and approve a plan? **Not decided.**
-- What retry behavior and operational limits will Phase 3 use? **Not decided.**
+- Which repository will be the second target in Phase 3? **Not decided.**
+- Which SDK runs the agents? **Not decided.**
+- What are the patch size limit and the other limits for Phase 3? **Not decided.**
 - Which third-party tools and permissions will be selected, and what are their relevant CLI flags, permission behavior, and API limits? **To verify against the tools before stating as fact.**
