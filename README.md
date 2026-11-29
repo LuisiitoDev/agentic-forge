@@ -13,6 +13,8 @@ firewall ([ADR-0022](docs/decisions/0022-all-agents-on-claude-in-awf.md), [ADR-0
 
 Full documentation lives in [docs/](docs/README.md). Decisions are recorded in the [ADRs](docs/decisions/).
 
+A side project built on this design, **Forgetron**, lives in its own repository: [LuisiitoDev/Forgetron](https://github.com/LuisiitoDev/Forgetron).
+
 # How it works
 
 Three views of the same system: who talks to whom, one request from start to merge, and the states a request
