@@ -4,7 +4,7 @@
 
 Small teams and maintainers may have useful development requests but no consistent way to turn an issue into a reviewed change. Asking AI agents to make that change without clear boundaries can also give automated work too much authority or leave people unsure where they need to review it.
 
-Architron is the side project. It applies a smaller version of the Agentic Forge design. A person opens an issue in a target repository and adds a label to start work. A central engine on GitHub Actions runs four agents in order: the Business Analyst (BA) clarifies the request, the Planner proposes a plan, the Coder implements the approved work, and the Reviewer checks the result.
+Forgetron is the side project. It applies a smaller version of the Agentic Forge design. A person opens an issue in a target repository and adds a label to start work. A central engine on GitHub Actions runs four agents in order: the Business Analyst (BA) clarifies the request, the Planner proposes a plan, the Coder implements the approved work, and the Reviewer checks the result.
 
 A human approves the plan before implementation and approves the merge. The engine delivers the result as a pull request in the target repository. The goal is a bounded, understandable path from a labeled issue to a reviewed pull request, with humans making the consequential decisions.
 
@@ -102,7 +102,7 @@ Specific retry behavior and limits remain undecided until recorded in an ADR.
 
 Decided:
 
-- The project is named Architron.
+- The project is named Forgetron.
 - The first target repository is a new, empty repository created for this project.
 - A request starts with the `forge` label. Plan approval is the `ready-for-dev` label. Both are the labels used by Agentic Forge.
 - Retry behavior and operational limits will be recorded in an architecture decision record (ADR) during Phase 3.
