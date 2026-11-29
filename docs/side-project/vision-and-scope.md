@@ -16,6 +16,37 @@ A human approves the plan before implementation and approves the merge. The engi
 4. **Stages are idempotent.** Repeated events must not create duplicate branches, pull requests, or comments.
 5. **Verify third-party behavior.** CLI flags, permissions, and API limits are marked **To verify** until checked against the relevant tool. Do not state them as facts from memory.
 
+## Agentic design (proposed)
+
+This section is a proposal to be confirmed under ASP-10. It is not yet agreed.
+
+The four agents run in a fixed order. No agent calls another. The orchestrator starts each agent, checks its result, and only then starts the next one.
+
+| Stage | Input | Output | May read | May write |
+| --- | --- | --- | --- | --- |
+| BA | Labeled issue text | Clarified request | Issue text | Its result only |
+| Planner | Clarified request | Plan, with the paths it may change | Issue, clarified request | Its result only |
+| Human approval | Plan | Approval or rejection (label) | The plan | Nothing in the repository |
+| Coder | Approved plan | Patch limited to the planned paths | Target repository | Its result only, not GitHub |
+| Reviewer | Plan and patch | Review verdict | Plan, patch, target repository | Its result only |
+| Delivery | Validated results | Branch, pull request, comments | Results only | GitHub, through the delivery step |
+
+Handoffs:
+
+- The orchestrator checks that each result is present, well-formed, and within its stage's limits before starting the next agent.
+- For the Coder, the orchestrator checks that the patch touches only the paths in the approved plan.
+
+Failure:
+
+- A result that is missing, malformed, or out of scope stops the flow and nothing is delivered (fail closed).
+- Whether a stopped request can be retried, and how, is an open question below.
+
+Open questions for this section:
+
+- Is the Planner's list of paths the only scope for the Coder? **Not decided.**
+- Which result fields does the delivery step validate? **Not decided.**
+- How does the agent runtime run each agent, and how is its network and file access limited? **To verify.**
+
 ## Scope
 
 ### Phase 0 — Define the project
@@ -24,6 +55,7 @@ In scope:
 
 - Document the invariants and request lifecycle.
 - Describe the threat model.
+- Describe the agentic design (see above).
 - Record decisions in architecture decision records (ADRs).
 
 ### Phase 1 — First end-to-end path
