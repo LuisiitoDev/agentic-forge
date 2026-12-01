@@ -21,12 +21,14 @@ No other top-level field is allowed.
 
 | Role | Statuses | Also required |
 |---|---|---|
-| `ba` | `complete`, `needs-clarification`, `blocked` | `type` (`feature` or `bug`) |
-| `planner` | `ready-for-review`, `needs-clarification`, `blocked` | `type`, `plan_dir` (`.forge/requests/<n>/`), `tasks` (`app` integer >= 0; `infra` optional), `paths` |
-| `coder` | `ready-for-review`, `blocked` | `tasks_done`, `tasks_not_done` (arrays), `build`, `tests` (`passed`, `failed`, `not-run`) |
-| `reviewer` | `pass`, `changes-requested`, `blocked` | `verdict` (same as status), `build`, `tests`, `blocking`, `advisory` (integers >= 0) |
+| `ba` | `complete`, `needs-clarification`, `blocked` | none. `type` (`feature` or `bug`) is optional and checked when present |
+| `planner` | `ready-for-review`, `needs-clarification`, `blocked` | `tasks` (`app` integer >= 0; `infra` optional), `paths`. Optional: `type` (checked when present), `plan_dir` (`.forge/requests/<n>/`, a claim the consumer checks) |
+| `coder` | `ready-for-review`, `blocked` | none. `tasks_done`, `tasks_not_done` (arrays), `build`, `tests` (`passed`, `failed`, `not-run`) are optional and checked when present |
+| `reviewer` | `pass`, `changes-requested`, `blocked` | none. `verdict` (same as status), `build`, `tests`, `blocking`, `advisory` (integers >= 0) are optional and checked when present |
 
 A planner with `status: ready-for-review` must list at least one path. Paths are non-blank strings.
+
+The required set follows decision D1 in [specs/004-contracts-v1/plan.md](../plan.md): the envelope, `status`, and a planner's `paths` and `tasks.app`. Other fields may be absent and are read as empty, as the Python reader does.
 
 ## Example
 

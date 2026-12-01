@@ -240,6 +240,48 @@ public class AgentResultTests
         Assert.Equal("agentic-forge/change-set/1", AgenticForge.Domain.Contracts.Contracts.ChangeSetV1.SchemaId);
     }
 
+    // D1 (specs/004-contracts-v1/plan.md): only the envelope, `status`, and a planner's `paths` and `tasks.app` are required.
+
+    [Fact]
+    public void A_ba_result_without_a_type_is_accepted()
+    {
+        ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(
+            "{" + Head + ",\"agent\":\"ba\",\"status\":\"complete\",\"body\":\"x\"}");
+        Assert.True(result.IsValid, Fixtures.Describe(result));
+    }
+
+    [Fact]
+    public void A_coder_result_without_counts_is_accepted()
+    {
+        ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(
+            "{" + Head + ",\"agent\":\"coder\",\"status\":\"ready-for-review\",\"body\":\"x\"}");
+        Assert.True(result.IsValid, Fixtures.Describe(result));
+    }
+
+    [Fact]
+    public void A_reviewer_result_with_only_status_and_body_is_accepted()
+    {
+        ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(
+            "{" + Head + ",\"agent\":\"reviewer\",\"status\":\"pass\",\"body\":\"x\"}");
+        Assert.True(result.IsValid, Fixtures.Describe(result));
+    }
+
+    [Fact]
+    public void A_planner_plan_without_a_type_or_plan_folder_is_accepted()
+    {
+        ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(
+            "{" + Head + ",\"agent\":\"planner\",\"status\":\"ready-for-review\",\"body\":\"x\",\"tasks\":{\"app\":1},\"paths\":[\"src/a.cs\"]}");
+        Assert.True(result.IsValid, Fixtures.Describe(result));
+    }
+
+    [Fact]
+    public void A_planner_without_paths_is_refused_as_a_missing_required_field()
+    {
+        ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(
+            "{" + Head + ",\"agent\":\"planner\",\"status\":\"needs-clarification\",\"body\":\"x\",\"tasks\":{\"app\":1}}");
+        Assert.True(Fixtures.HasError(result, string.Empty, "required"), Fixtures.Describe(result));
+    }
+
     private static string Minimal(string agent, string status) => agent switch
     {
         "ba" => "{" + Head + ",\"agent\":\"ba\",\"status\":\"" + status + "\",\"body\":\"x\",\"type\":\"feature\"}",

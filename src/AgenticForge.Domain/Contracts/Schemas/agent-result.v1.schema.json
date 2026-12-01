@@ -80,14 +80,13 @@
     {
       "if": {"properties": {"agent": {"const": "ba"}}, "required": ["agent"]},
       "then": {
-        "required": ["type"],
         "properties": {"status": {"enum": ["complete", "needs-clarification", "blocked"]}}
       }
     },
     {
       "if": {"properties": {"agent": {"const": "planner"}}, "required": ["agent"]},
       "then": {
-        "required": ["type", "plan_dir", "tasks", "paths"],
+        "required": ["tasks", "paths"],
         "properties": {"status": {"enum": ["ready-for-review", "needs-clarification", "blocked"]}},
         "allOf": [
           {
@@ -100,14 +99,12 @@
     {
       "if": {"properties": {"agent": {"const": "coder"}}, "required": ["agent"]},
       "then": {
-        "required": ["tasks_done", "tasks_not_done", "build", "tests"],
         "properties": {"status": {"enum": ["ready-for-review", "blocked"]}}
       }
     },
     {
       "if": {"properties": {"agent": {"const": "reviewer"}}, "required": ["agent"]},
       "then": {
-        "required": ["verdict", "build", "tests", "blocking", "advisory"],
         "properties": {"status": {"enum": ["pass", "changes-requested", "blocked"]}}
       }
     }
