@@ -38,14 +38,14 @@ What the engine does today. Read these first.
 |---|---|
 | Central repo on GitHub Actions as engine | Accepted ([ADR-0001](decisions/0001-actions-as-engine.md)) |
 | The .NET application is layered (Domain, Application, Contracts, Infrastructure, Cli) and replaces the single-file C# apps | Accepted ([ADR-0035](decisions/0035-layered-dotnet-app.md)). Supersedes [ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md) |
-| The contracts (payload types, JSON Schemas, validator) live in the Domain project; Domain may use `System.Text.Json` only in the contracts namespace | Accepted ([ADR-0037](decisions/0037-contracts-in-domain.md)). Amends [ADR-0035](decisions/0035-layered-dotnet-app.md) and Principles VIII and X |
+| The contracts (payload types, JSON Schemas, validator) live in the Domain project; Domain may use `System.Text.Json` only in the contracts namespace | Accepted ([ADR-0037](decisions/0037-contracts-in-domain.md)). Amends [ADR-0035](decisions/0035-layered-dotnet-app.md) and the layering and contract rules that the deleted constitution held |
 | The .NET tests are three projects: `AgenticForge.UnitTest`, `AgenticForge.IntegrationTest`, `AgenticForge.ArchitectureTest` | Accepted ([ADR-0038](decisions/0038-three-test-projects.md)). Supersedes the per-layer test projects in [ADR-0035](decisions/0035-layered-dotnet-app.md) (decision 2) |
-| AgentResult v1 requires only the envelope, `status`, and a planner's `paths` and `tasks.app`; other fields are checked when present | Accepted ([ADR-0042](decisions/0042-agent-result-required-fields.md)). Owner decision D1 of SPEC-004 |
+| AgentResult v1 requires only the envelope, `status`, and a planner's `paths` and `tasks.app`; other fields are checked when present | Accepted ([ADR-0042](decisions/0042-agent-result-required-fields.md)). Owner decision D1 of the contracts v1 plan |
 | The contract validator refuses keywords outside its JSON Schema subset; contract versions use major.minor with only `1.0` supported, and breaking changes get a new major schema | Proposed ([ADR-0039](decisions/0039-contract-validator-and-versioning.md)); needs owner acceptance |
 | Refuse `..` anywhere in a repository path in the orchestrator's rules (named difference from the Python) | Accepted ([ADR-0036](decisions/0036-traversal-refused-anywhere.md)) |
-| The adapter refuses an agent-result count that is not a plain integer (SPEC-008 R1) instead of reading it as 0 (named difference from the Python) | Accepted ([ADR-0043](decisions/0043-count-not-integer-refused.md)) for R1; the Principle X change is recorded in constitution 2.1.0 |
+| The adapter refuses an agent-result count that is not a plain integer (refusal R1) instead of reading it as 0 (named difference from the Python) | Accepted ([ADR-0043](decisions/0043-count-not-integer-refused.md)) for R1 |
 | The Infrastructure adapter strips unknown YAML keys before strict AgentResult contract validation | Proposed ([ADR-0044](decisions/0044-unknown-yaml-keys-stripped.md)) |
-| The adapter refuses ambiguous YAML: quoting, flow lists, duplicate keys, non-mapping `tasks` (SPEC-008 R2 to R4) and nested keys, comments after a parent, CRLF and `#` in quotes (R5 to R8) | Proposed ([ADR-0045](decisions/0045-yaml-refusals-quoting-flow-lists-duplicate-keys-tasks-shape.md)) |
+| The adapter refuses ambiguous YAML: quoting, flow lists, duplicate keys, non-mapping `tasks` (R2 to R4) and nested keys, comments after a parent, CRLF and `#` in quotes (R5 to R8) | Proposed ([ADR-0045](decisions/0045-yaml-refusals-quoting-flow-lists-duplicate-keys-tasks-shape.md)) |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
 | Approval = human with write access | Accepted ([ADR-0011](decisions/0011-approval-by-write-access.md)). Supersedes ADR-0008 (CODEOWNERS) |
@@ -91,3 +91,8 @@ Superseded, withdrawn or never adopted. Kept for the reasoning; each record says
 - Language: English. Format: Markdown, versioned in this repository.
 - Statements about third-party tools (CLI flags, permission modes, API limits) are marked **To verify** until
   checked against the tool itself. Do not rely on them before then.
+- **Deleted references.** ADR-0035 to ADR-0045 cite a constitution ("Principle X") and specs ("SPEC-004", `specs/`).
+  Commit 6918f19 deleted both; they remain in the history at 29f95e1 (`.specify/memory/constitution.md`, `specs/`).
+  Read those citations as history. The live rules are the invariants in [AGENTS.md](../AGENTS.md) section 4 and the
+  rules in [layering](architecture/layering.md). ADR-0044 and ADR-0045 are Proposed on a "Principle X decision" that
+  now needs restating against those invariants before they can be accepted.
