@@ -20,7 +20,9 @@ In scope:
 - Finding the result's YAML block and its Markdown body.
 - Reading the envelope, the role's fields and its lists and counts, as the Python reader does for every input it accepts.
 - Returning a refusal, with the reason, for every input the Python reads ambiguously. These are the refusals of SPEC-008.
-- Unknown keys are stripped, not refused (SPEC-004 D2, [SPEC-008](../008-yaml-adapter-refusals/spec.md#refusals)).
+- Unknown keys. The owner chose to strip them rather than refuse them (SPEC-004 D2, option 1, 2026-12-01). No ADR
+  records that yet, and Principle X says an unexpected field MUST be rejected where the contract forbids it. The rule
+  is not implemented until an ADR records the choice and settles that conflict (see acceptance 3).
 
 Out of scope:
 
@@ -72,7 +74,7 @@ All line numbers are in `.github/forge/orchestrate.py` at `origin/main`.
 | `tasks_done`, `tasks_not_done` | coder lists | Optional. Checked when present. |
 | `build`, `tests` | `build:`, `tests:` | Optional. Checked when present. |
 | `verdict`, `blocking`, `advisory` | reviewer keys | Optional. Counts are R1. |
-| Any other key | | Stripped (D2). |
+| Any other key | | Pending the D2 ADR (see Scope). |
 
 A field that is absent is absent in the output. The adapter does not invent a default (ADR-0042, consequences).
 
@@ -91,11 +93,14 @@ A refused result is unreadable: the caller blocks the request with the reason an
 ## Acceptance
 
 1. **Parity on accepted inputs.** For every input the Python reads without ambiguity, the adapter's value equals the value
-   that `orchestrate.py` and `agent_yaml.py` give. The cases are the golden cases of SPEC-004 and the characterisation
-   rows B-YAML-*. They are checked against the Python, not against memory.
+   that the tracked readers give: `orchestrate.py` (`result_status`, `result_tasks`, `yaml_list`, `as_count`) and
+   `.github/forge/claude/deliver.py` (`yaml_status`). The cases are the golden cases of SPEC-004 and the characterisation
+   rows B-YAML-*. They are checked against the Python, not against memory. `agent_yaml.py` is not tracked on `origin/main`
+   and is not a reference.
 2. **One refusal, one test.** Each refusal has one payload that the Python accepts or reads as 0, and a test that expects
    the refusal code. R1: `tasks: {app: "3"}` gives `count-not-integer` at `app`; `app: 3` is accepted.
-3. **Unknown keys.** A result with an extra top-level key is accepted, and the key is absent from the value (D2).
+3. **Unknown keys.** Pending the D2 ADR. Once it is accepted, a result with an extra top-level key is accepted and the key
+   is absent from the value. Until then, no implementation of this rule.
 4. **Determinism.** The same text gives the same value and refusal on every run.
 5. **Architecture.** The adapter lives in `AgenticForge.Infrastructure`. The architecture tests (AR-01 to AR-08) stay green.
 
