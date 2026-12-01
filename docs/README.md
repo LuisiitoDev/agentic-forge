@@ -43,7 +43,7 @@ What the engine does today. Read these first.
 | AgentResult v1 requires only the envelope, `status`, and a planner's `paths` and `tasks.app`; other fields are checked when present | Accepted ([ADR-0042](decisions/0042-agent-result-required-fields.md)). Owner decision D1 of SPEC-004 |
 | The contract validator refuses keywords outside its JSON Schema subset; contract versions use major.minor with only `1.0` supported, and breaking changes get a new major schema | Proposed ([ADR-0039](decisions/0039-contract-validator-and-versioning.md)); needs owner acceptance |
 | Refuse `..` anywhere in a repository path in the orchestrator's rules (named difference from the Python) | Accepted ([ADR-0036](decisions/0036-traversal-refused-anywhere.md)) |
-| The adapter refuses an agent-result count that is not a plain integer (SPEC-008 R1) instead of reading it as 0 (named difference from the Python) | Accepted ([ADR-0043](decisions/0043-count-not-integer-refused.md)) for R1; the Principle X change is a follow-up before R1 is implemented |
+| The adapter refuses an agent-result count that is not a plain integer (SPEC-008 R1) instead of reading it as 0 (named difference from the Python) | Accepted ([ADR-0043](decisions/0043-count-not-integer-refused.md)) for R1; the Principle X change is recorded in constitution 2.1.0 |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
 | Approval = human with write access | Accepted ([ADR-0011](decisions/0011-approval-by-write-access.md)). Supersedes ADR-0008 (CODEOWNERS) |
