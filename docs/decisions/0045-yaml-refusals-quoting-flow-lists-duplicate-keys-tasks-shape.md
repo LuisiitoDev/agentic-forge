@@ -104,8 +104,10 @@ request is blocked. `yaml_list` strips each item (`_scalar`), so a CRLF `paths` 
 **Alternative:** normalise CRLF to LF before reading. That also changes the Python's behaviour, so it is a decision of
 the same kind, and it is not preferred here because it would accept a result the Python rejects.
 
-**Baseline impact:** a CRLF result with a plain `paths` list, which the Python reads correctly, would no longer be
-accepted.
+**Baseline impact:** the Python already blocks a CRLF result whose `status` carries a `"\r"`, because `ready\r` does not
+match. The refusal changes only the reason for that block. A count with a carriage return, such as `infra: 1\r`, reads
+as 0 in the Python, which is the approval risk. R1 (ADR-0043) refuses it, so R7 adds nothing for counts. The case
+that changes is a CRLF `paths` list: the Python reads it correctly, and it would no longer be accepted.
 
 ## R8 — Single quotes and `#` inside quotes (`quoting-ambiguous`)
 
@@ -113,10 +115,14 @@ The Python `yaml_field` (`orchestrate.py:80-87`) strips only double quotes. `sta
 Its comment removal, `\s+#.*$` at line 85, runs before the quote removal and cuts a double-quoted value at a `#` inside the
 quotes, so `"a # b"` reads as `a`. `_scalar` (line 105-109) strips single quotes in lists. No register row confirmed for these cases yet.
 
-**Proposed refusal:** extend R2. A scalar in single quotes, or a `#` preceded by whitespace inside a double-quoted
-scalar, is refused with `quoting-ambiguous`.
+**Proposed refusal:** extend R2 with `quoting-ambiguous` in two cases.
+- A flat scalar in single quotes (`status: 'complete'`). Single quotes are not stripped by `yaml_field`.
+- A `#` preceded by whitespace inside a quoted value, in a flat scalar or in a list item. The comment removal cuts it.
+  A single-quoted list item (`['src/app.cs']`) is not refused: `_scalar` strips its matching quotes, and the Python reads
+  it correctly.
 
-**Baseline impact:** a single-quoted status, which the Python reads as `'complete'`, would no longer be accepted.
+**Baseline impact:** a single-quoted flat value, which the Python reads as `'complete'`, would no longer be accepted. A
+double-quoted value with a `#` inside the quotes would also be refused. A single-quoted list item is not affected.
 
 ## Principle X and open questions
 
