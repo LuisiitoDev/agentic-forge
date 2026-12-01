@@ -47,12 +47,17 @@ possible in one reviewable step.
 6. **Old results stay readable.** A result comment posted before this change has only a YAML fence. The Infrastructure
    YAML adapter keeps reading it (ADR-0046 decision 5) until no request in flight has such a comment. On the
    sandbox target that is a decision for the owner, not an automatic date.
-7. **Plan binding.** For a Planner result, `deliver.py` adds `plan_commit`, the head commit of the plan branch after its
-   own push, to both fences. An agent that supplies `plan_commit` is refused. The approval and the review gate bind to
-   it (the head of the plan pull request must equal `plan_commit` when `ready-for-dev` is honoured, and again before the
-   Reviewer) in the layered use case, because the legacy orchestrator is not extended (ADR-0035 decision 3). Before
-   that, `deliver.py` refuses to apply a Coder patch if the plan branch head is neither `plan_commit` nor a descendant
-   of it by this engine's own commits.
+7. **Plan binding.** (Owner decision, 2026-12-01: the plan commit stays outside the contract.) The plan commit is not a
+   field of `agent-result/1`: the v1 schema stays frozen, because adding a field a v1 reader refuses is a breaking change
+   ([ADR-0039](0039-contract-validator-and-versioning.md) decision 5). For a Planner result, `deliver.py` writes one line
+   directly under the heading, after its own push: `Plan commit: <40 hex characters>`, the head of the plan branch. The
+   line is engine text, not part of the validated block. An agent whose body contains a line of that form is refused, and
+   a reader takes only the line under the heading of a comment authored by the engine's bot. The approval and the review
+   gate bind to it (the head of the plan pull request must equal the plan commit when `ready-for-dev` is honoured, and
+   again before the Reviewer) in the layered use case, because the legacy orchestrator is not extended
+   ([ADR-0035](0035-layered-dotnet-app.md) decision 3). Before that, `deliver.py` refuses to apply a Coder patch if the
+   plan branch head is neither the plan commit nor a descendant of it by this engine's own commits. The legacy readers
+   skip the line: they read the heading and the first `yaml` fence.
 8. **Authority is unchanged.** The block has no field that names a label, a destination or an approval. The contract
    already refuses such keys. A valid block is a claim about the work, not permission (invariant 3).
 
