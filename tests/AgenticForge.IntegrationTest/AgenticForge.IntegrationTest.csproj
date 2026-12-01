@@ -12,4 +12,8 @@
     <ProjectReference Include="..\..\src\AgenticForge.Infrastructure\AgenticForge.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\AgenticForge.Cli\AgenticForge.Cli.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Example result comments of ADR-0047 (JSON block and engine-written YAML fence); copied to the output directory. -->
+    <Content Include="Fixtures\result-comments\**\*.md" Link="ResultComments\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
