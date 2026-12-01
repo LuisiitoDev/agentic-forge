@@ -64,7 +64,7 @@ docs/
   security-and-governance.md  Threat model and controls
   roadmap.md              Phases and exit criteria
   architecture/layering.md  Projects, allowed references and architecture rules of the .NET solution
-  decisions/              ADR-0001 to ADR-0045 (0040 and 0041 do not exist)
+  decisions/              ADR-0001 to ADR-0047 (0040 and 0041 do not exist)
 ```
 
 ## 4. Invariants (do not contradict without a new ADR)
@@ -130,5 +130,5 @@ python3 .github/forge/tests/run.py    # orchestrator, intake, preflight, workflo
 - Commit or push only when the user asks.
 - Never commit secrets or credentials.
 - **Keep pull requests short.** One step per PR: one spec, one rule, one move, or one refactor. A larger change is a
-  series of PRs, each one reviewable on its own and passing the tests (Principle XII: small, reviewable PRs). Split
+  series of PRs, each one reviewable on its own and passing the tests (small, reviewable PRs). Split
   refactors from behaviour changes, and keep moves separate from edits.
