@@ -45,6 +45,7 @@ What the engine does today. Read these first.
 | Refuse `..` anywhere in a repository path in the orchestrator's rules (named difference from the Python) | Accepted ([ADR-0036](decisions/0036-traversal-refused-anywhere.md)) |
 | The adapter refuses an agent-result count that is not a plain integer (refusal R1) instead of reading it as 0 (named difference from the Python) | Accepted ([ADR-0043](decisions/0043-count-not-integer-refused.md)) for R1 |
 | Cut-over to the layered .NET app one component per PR; the JSON result protocol comes first; ADR-0044 and ADR-0045 are dropped | Proposed ([ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md)); needs owner acceptance. Supersedes ADR-0044 and ADR-0045 |
+| The agents' result is a JSON block, validated once at delivery; the comment is rebuilt with an engine-written YAML fence for the legacy readers and the JSON fence for the layered app; the plan commit is bound to the approval | Proposed ([ADR-0047](decisions/0047-json-result-protocol.md)); needs owner acceptance. Implements ADR-0046 decision 4 |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
 | Approval = human with write access | Accepted ([ADR-0011](decisions/0011-approval-by-write-access.md)). Supersedes ADR-0008 (CODEOWNERS) |
