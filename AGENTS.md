@@ -32,8 +32,10 @@ AGENTS.md                 This file
 .github/
   forge/agents/           Provider-neutral specs of the product's agents (the prompts)
   forge/runtime/          Shared run-time context imported by every agent workflow
-  forge/orchestrate.cs    Deterministic orchestrator logic (C# file-based app, ADR-0034)
-  forge/intake.cs         Intake decision logic (docs/intake-spec.md; C# file-based app, ADR-0034)
+  forge/orchestrate.cs    Deterministic orchestrator logic. What the workflow runs today (C# file-based app, ADR-0034)
+  forge/orchestrate.py    Python original: the behavioural reference for parity, not run by any workflow (ADR-0035)
+  forge/intake.cs         Intake decision logic, what the workflow runs today (docs/intake-spec.md; ADR-0034)
+  forge/intake.py         Python original: the behavioural reference, not run by any workflow (ADR-0035)
   forge/agent_yaml.py     Python reader of the agents' result YAML; must agree with orchestrate.cs
   forge/preflight.py      Read-only configuration check, run by workflows/forge-preflight.yml
   forge/dashboard/        build_status.py: the data of the status page, from the agent runs
@@ -61,7 +63,8 @@ docs/
   first-run-mobile.md     Short path to the first run, from a browser
   security-and-governance.md  Threat model and controls
   roadmap.md              Phases and exit criteria
-  decisions/              ADR-0001 to ADR-0034
+  architecture/layering.md  Projects, allowed references and architecture rules of the .NET solution
+  decisions/              ADR-0001 to ADR-0045 (0040 and 0041 do not exist)
 ```
 
 ## 4. Invariants (do not contradict without a new ADR)
@@ -109,8 +112,12 @@ docs/
 python3 .github/forge/tests/run.py    # orchestrator, intake, preflight, workflow and Python script tests; no GitHub needed
 ```
 
-- The intake and the orchestrator are C# .NET 10 file-based apps, base class library only, run with `dotnet run`
-  ([ADR-0034](docs/decisions/0034-intake-and-orchestrator-in-csharp.md)). The tests need the .NET 10 SDK and build them once.
+- The intake and the orchestrator that the workflows run are C# .NET 10 file-based apps, base class library only, run
+  with `dotnet run` ([ADR-0034](docs/decisions/0034-intake-and-orchestrator-in-csharp.md)). The tests need the .NET 10
+  SDK and build them once. Their Python originals stay as the parity reference.
+- The layered solution `AgenticForge.slnx` (`src/`, `tests/`; [layering](docs/architecture/layering.md),
+  [ADR-0035](docs/decisions/0035-layered-dotnet-app.md)) is built and tested but not yet run by any workflow:
+  `dotnet test AgenticForge.slnx`. Application is still empty and the Cli only answers `--version`.
 - All other engine logic is Python, standard library only: preflight and `agent_yaml.py` in `.github/forge/`, the
   agents' scripts in `.github/forge/claude/` and the `claude-awf` action. The workflows only call them.
 - Agent prompts live in `.github/forge/agents/`.
