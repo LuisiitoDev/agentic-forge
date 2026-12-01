@@ -1,0 +1,12 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "reviewer",
+  "status": "ready-for-review",
+  "body": "## Reviewer result: ready-for-review",
+  "verdict": "pass",
+  "build": "passed",
+  "tests": "passed",
+  "blocking": 0,
+  "advisory": 0
+}

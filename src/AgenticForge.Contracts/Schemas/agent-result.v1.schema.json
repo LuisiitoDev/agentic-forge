@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentic-forge/agent-result/1",
+  "title": "Agent result, contract 1.0",
+  "description": "The normalised form of one agent's result (BA, Planner, Coder, Reviewer), as the Infrastructure adapter reads it from the Markdown heading and YAML fence. Fields follow the output template of each agent spec in .github/forge/agents/. The contract checks shape only: it grants no permission, and the consumer checks agent and plan_dir against the dispatch facts (Principles II and XI).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "contractVersion", "agent", "status", "body"],
+  "properties": {
+    "schema": {
+      "const": "agentic-forge/agent-result/1",
+      "description": "The contract id. Must name this schema."
+    },
+    "contractVersion": {
+      "const": "1.0",
+      "description": "Major.minor. Only 1.0 is supported; any other value is refused as an unsupported version."
+    },
+    "agent": {
+      "enum": ["ba", "planner", "coder", "reviewer"],
+      "description": "The role that produced the result. Roles are fixed (constitution, technology constraints); there is no infrastructure agent."
+    },
+    "status": {
+      "type": "string",
+      "description": "Per role, narrowed below: BA complete | needs-clarification | blocked; Planner ready-for-review | needs-clarification | blocked; Coder ready-for-review | blocked; Reviewer pass | changes-requested | blocked. Agents never name labels."
+    },
+    "body": {
+      "type": "string",
+      "description": "The Markdown body after the YAML fence. Untrusted text: cleaned and neutralised by the delivery path, never executed."
+    },
+    "type": {
+      "enum": ["feature", "bug"],
+      "description": "BA and Planner: the kind of request."
+    },
+    "plan_dir": {
+      "type": "string",
+      "pattern": "^\\.forge/requests/[0-9]+/$",
+      "description": "Planner: the claimed plan folder. A claim, not a fact: the consumer checks it against the issue number from the dispatch."
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app"],
+      "description": "Planner: task counts by owner.",
+      "properties": {
+        "app": {"type": "integer", "minimum": 0, "description": "Application tasks (owner app)."},
+        "infra": {"type": "integer", "minimum": 0, "description": "Infrastructure tasks. The agent spec does not ask for this key; the Python reader and the orchestrator read it (a count above zero is refused by the orchestrator). Accepted by the contract so that the reader's golden case stays valid."}
+      }
+    },
+    "paths": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "pattern": "\\S"},
+      "description": "Planner: every path the tasks will change. A ready-for-review plan needs at least one (see the conditional rule below). Path safety is validated later, not here."
+    },
+    "tasks_done": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "pattern": "\\S"},
+      "description": "Coder: ids of the tasks completed."
+    },
+    "tasks_not_done": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "pattern": "\\S"},
+      "description": "Coder: ids of the tasks not completed."
+    },
+    "build": {
+      "enum": ["passed", "failed", "not-run"],
+      "description": "Coder and Reviewer: the build outcome as the agent observed it. A claim to verify, not a fact."
+    },
+    "tests": {
+      "enum": ["passed", "failed", "not-run"],
+      "description": "Coder and Reviewer: the test outcome as the agent observed it. A claim to verify, not a fact."
+    },
+    "verdict": {
+      "enum": ["pass", "changes-requested", "blocked"],
+      "description": "Reviewer: the verdict, the same value as status. Advice for a person, never approval (Principle I)."
+    },
+    "blocking": {"type": "integer", "minimum": 0, "description": "Reviewer: count of blocking findings."},
+    "advisory": {"type": "integer", "minimum": 0, "description": "Reviewer: count of advisory findings."}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"agent": {"const": "ba"}}, "required": ["agent"]},
+      "then": {
+        "required": ["type"],
+        "properties": {"status": {"enum": ["complete", "needs-clarification", "blocked"]}}
+      }
+    },
+    {
+      "if": {"properties": {"agent": {"const": "planner"}}, "required": ["agent"]},
+      "then": {
+        "required": ["type", "plan_dir", "tasks", "paths"],
+        "properties": {"status": {"enum": ["ready-for-review", "needs-clarification", "blocked"]}},
+        "allOf": [
+          {
+            "if": {"properties": {"status": {"const": "ready-for-review"}}, "required": ["status"]},
+            "then": {"properties": {"paths": {"minItems": 1}}}
+          }
+        ]
+      }
+    },
+    {
+      "if": {"properties": {"agent": {"const": "coder"}}, "required": ["agent"]},
+      "then": {
+        "required": ["tasks_done", "tasks_not_done", "build", "tests"],
+        "properties": {"status": {"enum": ["ready-for-review", "blocked"]}}
+      }
+    },
+    {
+      "if": {"properties": {"agent": {"const": "reviewer"}}, "required": ["agent"]},
+      "then": {
+        "required": ["verdict", "build", "tests", "blocking", "advisory"],
+        "properties": {"status": {"enum": ["pass", "changes-requested", "blocked"]}}
+      }
+    }
+  ]
+}

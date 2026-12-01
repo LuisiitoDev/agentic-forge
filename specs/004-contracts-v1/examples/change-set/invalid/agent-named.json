@@ -1,0 +1,7 @@
+{
+  "schema": "agentic-forge/change-set/1",
+  "contractVersion": "1.0",
+  "agent": "coder",
+  "paths": ["src/a.cs"],
+  "patch": ""
+}

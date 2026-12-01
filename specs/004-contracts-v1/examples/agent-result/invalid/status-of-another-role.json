@@ -1,0 +1,8 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "ba",
+  "status": "pass",
+  "body": "## BA result: pass",
+  "type": "feature"
+}

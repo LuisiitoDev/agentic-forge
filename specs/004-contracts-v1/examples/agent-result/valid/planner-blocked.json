@@ -1,0 +1,11 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "planner",
+  "status": "blocked",
+  "body": "## Planner result: blocked\n\n```yaml\nstatus: blocked\ntype: feature\nplan_dir: .forge/requests/12/\ntasks:\n  app: 0\npaths: []\n```\n\n### Reason\nThe repository has no test command.\n",
+  "type": "feature",
+  "plan_dir": ".forge/requests/12/",
+  "tasks": {"app": 0},
+  "paths": []
+}

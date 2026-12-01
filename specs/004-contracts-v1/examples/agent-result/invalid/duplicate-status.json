@@ -1,0 +1,9 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "ba",
+  "status": "complete",
+  "status": "blocked",
+  "body": "## BA result: complete",
+  "type": "feature"
+}

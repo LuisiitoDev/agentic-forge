@@ -1,0 +1,11 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "coder",
+  "status": "blocked",
+  "body": "## Coder result: blocked\n\n```yaml\nstatus: blocked\ntasks_done: [T1]\ntasks_not_done: [T2]\nbuild: not-run\ntests: not-run\n```\n\n### Reason\nT2 needs a file outside the approved paths.\n",
+  "tasks_done": ["T1"],
+  "tasks_not_done": ["T2"],
+  "build": "not-run",
+  "tests": "not-run"
+}

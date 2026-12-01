@@ -1,0 +1,11 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "planner",
+  "status": "needs-clarification",
+  "body": "## Planner result: needs-clarification\n\n```yaml\nstatus: needs-clarification\ntype: feature\nplan_dir: .forge/requests/12/\ntasks:\n  app: 0\npaths: []\n```\n\n### Questions\n1. Which user role is affected?\n",
+  "type": "feature",
+  "plan_dir": ".forge/requests/12/",
+  "tasks": {"app": 0},
+  "paths": []
+}

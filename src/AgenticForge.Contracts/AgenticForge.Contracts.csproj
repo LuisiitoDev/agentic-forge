@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The contract JSON Schemas, embedded so the payload definitions ship inside the assembly (SPEC-004). -->
+    <EmbeddedResource Include="Schemas\*.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

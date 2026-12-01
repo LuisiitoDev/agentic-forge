@@ -23,6 +23,7 @@ request is visible on the [status page](https://luisiitodev.github.io/agentic-fo
 | 9 | [First-run checklist](first-run-checklist.md) | How is the first real run done and recorded? |
 | 10 | [First run from a browser](first-run-mobile.md) | What is the shortest path to a first run, without a terminal? |
 | 11 | [Intake spec](intake-spec.md) | What exactly does the intake workflow accept and forward? |
+| 12 | [Layering of the .NET solution](architecture/layering.md) | Which project may reference which, and why? |
 
 The diagrams and the architecture (components, roles, labels, workflows, models, defenses, result protocol, status
 page) are in the [root README](../README.md).
@@ -36,6 +37,8 @@ What the engine does today. Read these first.
 | Item | Status |
 |---|---|
 | Central repo on GitHub Actions as engine | Accepted ([ADR-0001](decisions/0001-actions-as-engine.md)) |
+| The .NET application is layered (Domain, Application, Contracts, Infrastructure, Cli) and replaces the single-file C# apps | Accepted ([ADR-0035](decisions/0035-layered-dotnet-app.md)). Supersedes [ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md) |
+| Refuse `..` anywhere in a repository path in the orchestrator's rules (named difference from the Python) | Accepted ([ADR-0036](decisions/0036-traversal-refused-anywhere.md)) |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
 | Approval = human with write access | Accepted ([ADR-0011](decisions/0011-approval-by-write-access.md)). Supersedes ADR-0008 (CODEOWNERS) |
@@ -64,6 +67,7 @@ Superseded, withdrawn or never adopted. Kept for the reasoning; each record says
 
 | Item | Status |
 |---|---|
+| The intake and orchestrator as C# single-file apps (`dotnet run`) | Superseded by [ADR-0035](decisions/0035-layered-dotnet-app.md) ([ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md)) |
 | Model-agnostic runners: Claude, Codex, Copilot | Accepted, then dropped: Claude Code is the only engine ([ADR-0002](decisions/0002-model-agnostic-runners.md), [ADR-0025](decisions/0025-scope-claude-only.md)) |
 | .NET runtime on Azure as a future engine | Withdrawn ([ADR-0004](decisions/0004-runtime-as-future-engine.md), [ADR-0025](decisions/0025-scope-claude-only.md)) |
 | Requests enter through GitHub App webhooks | Superseded in part by ADR-0015 ([ADR-0005](decisions/0005-request-intake.md)) |

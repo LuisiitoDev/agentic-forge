@@ -2,6 +2,8 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Test names read as sentences with underscores; CA1707 is relaxed here only. Source projects keep it. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit" />
@@ -10,5 +12,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AgenticForge.Contracts\AgenticForge.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The examples under specs/004-contracts-v1 are the single source of the fixtures; the tests copy them. -->
+    <Content Include="..\..\specs\004-contracts-v1\examples\**\*.json" Link="Examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

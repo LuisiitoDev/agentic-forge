@@ -1,0 +1,6 @@
+{
+  "schema": "agentic-forge/change-set/1",
+  "contractVersion": "1.0",
+  "paths": ["src/a.cs"],
+  "patch": "diff --git a/src/a.cs b/src/a.cs\nnew file mode 100644\n--- /dev/null\n+++ b/src/a.cs\n@@ -0,0 +1 @@\n+class A {}\n"
+}
