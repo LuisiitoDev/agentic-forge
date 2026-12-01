@@ -95,7 +95,9 @@ and path rules). Contracts live in the Domain project, in the contracts namespac
 Claude Code output is normalized by an Infrastructure adapter before the Application consumes it. A contract is not
 a domain entity: the layer that needs it maps the payload to an application or domain model, so the decision code
 never takes a payload's shape as its model. Contracts in use today (the result heading and YAML, dispatch inputs) are the v1
-baseline and MUST keep being accepted until a versioned replacement is approved.
+baseline and MUST keep being accepted until a versioned replacement is approved. A versioned replacement is approved by
+an accepted ADR that names the rule it replaces. ADR-0043 approves the first one: a result count that is not a plain
+integer is refused with `count-not-integer`, not read as 0, so such a result is no longer accepted as the baseline.
 
 ### XI. A Valid Contract Is Not an Authorization
 
@@ -172,4 +174,4 @@ guidance, PATCH for clarifications. Compliance is reviewed on every pull request
 deviation from a principle MUST be justified in the PR description. Principles I and II are NON-NEGOTIABLE:
 they change only with a MAJOR amendment and a superseding ADR.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-01
+**Version**: 2.1.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-01
