@@ -5,6 +5,12 @@
 on GitHub. Decision 1's separate `AgenticForge.Contracts` project is superseded by
 [ADR-0037](0037-contracts-in-domain.md): the contracts live in `AgenticForge.Domain`.
 
+**Note (2026-12-01, M0 documentation pass):** decisions 4 and 5 below, and the owner decision on the `.cs` files, say the
+Python stays the running implementation. That did not match the workflows: `forge-orchestrator.yml` and
+`forge-intake.yml` run `orchestrate.cs` and `intake.cs`, and no workflow runs the `.py` files. Read the Python as the
+behavioural reference for parity, and the `.cs` files as what runs until the layered cut-over. No decision changed;
+the cut-over strategy is a separate ADR. The solution file is `AgenticForge.slnx`, not `.sln`.
+
 ## Context
 
 [ADR-0034](0034-intake-and-orchestrator-in-csharp.md) ported the intake and the orchestrator to
