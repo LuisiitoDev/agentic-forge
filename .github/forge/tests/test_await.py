@@ -106,15 +106,11 @@ class Await(OrchestratorHub):
         self.assertRegex(line, r"-f waited=[0-9]+")
 
     def test_token_budget_is_capped(self):
-        import importlib.util, os
-        from harness import FORGE
-        spec = importlib.util.spec_from_file_location("orchestrate", os.path.join(FORGE, "orchestrate.py"))
-        o = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(o)
-        orch = o.Orchestrator.__new__(o.Orchestrator)
+        from harness import Hook
+        hook = Hook("orchestrate")
+        self.addCleanup(hook.close)
         for raw, want in (("", 3300), ("30", 30), ("99999", 3300), ("x", 3300), (" 60 ", 60)):
-            orch.env = {"FORGE_TOKEN_BUDGET": raw}
-            self.assertEqual(orch.token_budget(), want, raw)
+            self.assertEqual(hook.call({"fn": "token_budget", "args": [raw]}), want, raw)
 
     def test_resume(self):
         R = dict(FORGE_KIND="resume", P_AGENT="ba", P_SINCE="2026-11-18T08:59:50Z", P_STAGES="0", P_WAITED="0",

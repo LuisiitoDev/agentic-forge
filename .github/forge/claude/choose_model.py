@@ -17,11 +17,12 @@ import os
 import re
 import sys
 
-# One reader of the agents' YAML for the whole engine: the orchestrator's, so routing and approval read a plan alike.
+# The engine's Python reader of the agents' YAML; orchestrate.cs reads it the same way (ADR-0034), so the scope
+# here is read exactly as the approval read it.
 _spec = importlib.util.spec_from_file_location(
-    "orchestrate", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "orchestrate.py"))
-_orch = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_orch)
+    "agent_yaml", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agent_yaml.py"))
+_yaml = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_yaml)
 
 MODELS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
 BASE = {"ba": "haiku", "planner": "sonnet", "coder": "sonnet", "reviewer": "sonnet"}
@@ -36,9 +37,9 @@ def last_planner_section(results: str) -> str:
 def plan_facts(results: str):
     """(application task count, paths the last Planner result lists). Both read only trusted results. Paths are None
     when the plan has a `paths` key that cannot be read."""
-    block = _orch.yaml_block(last_planner_section(results))
-    app = _orch.as_count(_orch.yaml_nested(block, "tasks", "app"))
-    return app, _orch.yaml_list(block, "paths")
+    block = _yaml.yaml_block(last_planner_section(results))
+    app = _yaml.as_count(_yaml.yaml_nested(block, "tasks", "app"))
+    return app, _yaml.yaml_list(block, "paths")
 
 
 def norm(p: str) -> str:

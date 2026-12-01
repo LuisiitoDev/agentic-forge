@@ -51,8 +51,8 @@ class Intake(unittest.TestCase):
         self.assertEqual(self.w["permissions"], {})
         self.assertEqual([s for s in steps(self.w) if "run" in s and EXPR in s["run"]], [])
         self.assertTrue(all(SHA_PIN.search(s["uses"]) for s in steps(self.w) if "uses" in s))
-        self.assertIs([s["with"]["persist-credentials"] for s in steps(self.w) if "uses" in s][0], False)
-        self.assertEqual([s["run"] for s in steps(self.w) if "run" in s], ["python3 engine/.github/forge/intake.py"])
+        self.assertIs([s["with"]["persist-credentials"] for s in steps(self.w) if "checkout" in s.get("uses", "")][0], False)
+        self.assertEqual([s["run"] for s in steps(self.w) if "run" in s], ["dotnet run engine/.github/forge/intake.cs"])
 
     def test_caller_template(self):
         self.assertEqual(self.c["permissions"], {})
@@ -65,7 +65,7 @@ class Intake(unittest.TestCase):
     def test_no_second_allowlist(self):
         """ADR-0032: no targets file and no allowlist in the intake; only the orchestrator's variable remains."""
         self.assertFalse(os.path.exists(f"{ROOT}/.github/forge/targets.txt"))
-        self.assertNotRegex(read(f"{ROOT}/.github/forge/intake.py"), r"\bALLOWED_TARGETS\b")
+        self.assertNotRegex(read(f"{ROOT}/.github/forge/intake.cs"), r"\bALLOWED_TARGETS\b")
         self.assertNotIn("targets.txt", read(f"{W}/forge-intake.yml"))
 
 
@@ -90,7 +90,7 @@ class Orchestrator(unittest.TestCase):
         self.assertGreater(self.job["timeout-minutes"] * 60, 3300)
         self.assertEqual(self.job["permissions"]["actions"], "write")
         self.assertIs(self.job["concurrency"]["cancel-in-progress"], False)
-        self.assertEqual(self.job["steps"][-1]["run"], "python3 .github/forge/orchestrate.py")
+        self.assertEqual(self.job["steps"][-1]["run"], "dotnet run .github/forge/orchestrate.cs")
 
     def test_no_workflow_run_outside_comments(self):
         code = [l for l in read(self.path).split("\n") if not l.lstrip().startswith("#")]
@@ -98,7 +98,7 @@ class Orchestrator(unittest.TestCase):
 
     def test_no_infra(self):
         self.assertEqual(glob.glob(f"{ROOT}/.github/forge/agents/infra.md") + glob.glob(f"{W}/forge-infra*"), [])
-        self.assertNotIn("dispatch forge-infra", read(f"{ROOT}/.github/forge/orchestrate.py"))
+        self.assertNotIn("dispatch forge-infra", read(f"{ROOT}/.github/forge/orchestrate.cs"))
         self.assertNotIn("FORGE_INFRA", read(self.path))
 
 

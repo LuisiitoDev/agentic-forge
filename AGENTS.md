@@ -32,8 +32,9 @@ AGENTS.md                 This file
 .github/
   forge/agents/           Provider-neutral specs of the product's agents (the prompts)
   forge/runtime/          Shared run-time context imported by every agent workflow
-  forge/orchestrate.py    Deterministic orchestrator logic
-  forge/intake.py         Intake decision logic (docs/intake-spec.md)
+  forge/orchestrate.cs    Deterministic orchestrator logic (C# file-based app, ADR-0034)
+  forge/intake.cs         Intake decision logic (docs/intake-spec.md; C# file-based app, ADR-0034)
+  forge/agent_yaml.py     Python reader of the agents' result YAML; must agree with orchestrate.cs
   forge/preflight.py      Read-only configuration check, run by workflows/forge-preflight.yml
   forge/dashboard/        build_status.py: the data of the status page, from the agent runs
   forge/app-manifest.json GitHub App manifest (no webhook)
@@ -60,7 +61,7 @@ docs/
   first-run-mobile.md     Short path to the first run, from a browser
   security-and-governance.md  Threat model and controls
   roadmap.md              Phases and exit criteria
-  decisions/              ADR-0001 to ADR-0033
+  decisions/              ADR-0001 to ADR-0034
 ```
 
 ## 4. Invariants (do not contradict without a new ADR)
@@ -108,7 +109,9 @@ docs/
 python3 .github/forge/tests/run.py    # orchestrator, intake, preflight, workflow and Python script tests; no GitHub needed
 ```
 
-- All engine logic is Python, standard library only: the orchestrator, intake and preflight in `.github/forge/`, the
+- The intake and the orchestrator are C# .NET 10 file-based apps, base class library only, run with `dotnet run`
+  ([ADR-0034](docs/decisions/0034-intake-and-orchestrator-in-csharp.md)). The tests need the .NET 10 SDK and build them once.
+- All other engine logic is Python, standard library only: preflight and `agent_yaml.py` in `.github/forge/`, the
   agents' scripts in `.github/forge/claude/` and the `claude-awf` action. The workflows only call them.
 - Agent prompts live in `.github/forge/agents/`.
 - Verify that the tests pass before saying a change is done.
@@ -119,3 +122,6 @@ python3 .github/forge/tests/run.py    # orchestrator, intake, preflight, workflo
 - Work on a branch, never directly on `main`.
 - Commit or push only when the user asks.
 - Never commit secrets or credentials.
+- **Keep pull requests short.** One step per PR: one spec, one rule, one move, or one refactor. A larger change is a
+  series of PRs, each one reviewable on its own and passing the tests (Principle XII: small, reviewable PRs). Split
+  refactors from behaviour changes, and keep moves separate from edits.

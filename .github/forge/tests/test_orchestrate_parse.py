@@ -1,13 +1,31 @@
 #!/usr/bin/env python3
-"""Unit tests for how the orchestrator reads agent results and paths. No network, no GitHub."""
-import importlib.util
-import os
+"""Unit tests for how the orchestrator reads agent results and paths. No network, no GitHub. The functions run in
+orchestrate.cs, through its test hook."""
 import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location("orchestrate", os.path.join(HERE, "..", "orchestrate.py"))
-o = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(o)
+from harness import Hook
+
+
+class _Orchestrate:
+    """orchestrate.cs's pure functions, under their names in the tests."""
+
+    def __init__(self):
+        self.hook = None
+
+    def __getattr__(self, fn):
+        def call(*args):
+            if self.hook is None:
+                self.hook = Hook("orchestrate")
+            return self.hook.call({"fn": fn, "args": [a["body"] if isinstance(a, dict) else a for a in args]})
+        return call
+
+
+o = _Orchestrate()
+
+
+def tearDownModule():
+    if o.hook:
+        o.hook.close()
 
 PLANNER = ("## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review   # a | b | c\n"
            "type: feature              # feature | bug\nplan_dir: .forge/requests/12/\ntasks:\n  app: 3\n  infra: 1\n"
@@ -19,7 +37,7 @@ def res(body, at="x"):
 
 
 def paths_of(body):
-    return o.yaml_list(o.yaml_block(body), "paths")
+    return o.paths_of(body)
 
 
 class Parse(unittest.TestCase):
@@ -28,7 +46,6 @@ class Parse(unittest.TestCase):
         self.assertEqual(o.result_status(r), "ready-for-review")
         self.assertEqual(o.result_tasks(r, "app"), "3")
         self.assertEqual(o.result_tasks(r, "infra"), "1")
-        self.assertEqual(o.result_created(r), "2026-11-18T10:00:00Z")
 
     def test_quoted_status_and_later_text(self):
         r = res('## BA result: complete\n```yaml\nstatus: "complete"\ntype: bug\n```\nstatus: blocked\n')
@@ -50,9 +67,7 @@ class Parse(unittest.TestCase):
         for started, expect in (("2026-11-18T09:59:00Z", True), ("2026-11-18T10:00:00Z", True),
                                 ("2026-11-18T10:00:01Z", False)):
             with self.subTest(started=started):
-                orch = o.Orchestrator.__new__(o.Orchestrator)
-                orch.run_started_at = started
-                self.assertEqual(orch.fresh(r), expect)
+                self.assertEqual(o.fresh(r["created_at"], started), expect)
 
     def test_lists(self):
         cases = {
@@ -69,6 +84,27 @@ class Parse(unittest.TestCase):
         for name, (body, expect) in cases.items():
             with self.subTest(name):
                 self.assertEqual(paths_of(body), expect)
+
+    def test_the_python_reader_agrees(self):
+        """ADR-0034: deliver.py and choose_model.py read the agents' YAML with agent_yaml.py, the orchestrator with
+        orchestrate.cs. A plan must read alike in both, or the scope approved would not be the scope delivered."""
+        import importlib.util, os
+        from harness import FORGE
+        spec = importlib.util.spec_from_file_location("agent_yaml", os.path.join(FORGE, "agent_yaml.py"))
+        py = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(py)
+        bodies = [PLANNER, '```yaml\nstatus: "complete"\n```', "no block\nstatus: x", "```yaml\npaths: src/a\n```",
+                  "```yaml\npaths:\n  app: src\n```", "```yaml\npaths: [a, \"b c\"]  # why\n```",
+                  "```yaml\npaths:\n  - a/b  # why\n\n  - 'd/e'\ntasks:\n  app: 12\n  infra: x\n```",
+                  "```yaml\nother:\n  app: 9\ntasks:\n  infra: 2\n```\n```yaml\npaths: [z]\n```"]
+        for body in bodies:
+            with self.subTest(body):
+                block = py.yaml_block(body)
+                self.assertEqual(o.paths_of(body), py.yaml_list(block, "paths"))
+                self.assertEqual(o.result_status(body), py.yaml_field(block, "status"))
+                for key in ("app", "infra"):
+                    self.assertEqual(o.result_tasks(body, key), py.yaml_nested(block, "tasks", key))
+                    self.assertEqual(o.as_count(o.result_tasks(body, key)), py.as_count(py.yaml_nested(block, "tasks", key)))
 
     def test_counts(self):
         self.assertEqual((o.as_count("3"), o.as_count(""), o.as_count("x1")), (3, 0, 0))

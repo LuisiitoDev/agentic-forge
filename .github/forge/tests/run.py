@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every test of the engine. Usage: python3 .github/forge/tests/run.py   (no GitHub needed; needs jq, yq, PyYAML)"""
+"""Runs every test of the engine. Usage: python3 .github/forge/tests/run.py   (no GitHub needed; needs jq, yq, PyYAML and the .NET 10 SDK)"""
 import os
 import sys
 import unittest

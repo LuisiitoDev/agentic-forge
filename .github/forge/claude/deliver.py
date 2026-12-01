@@ -20,11 +20,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guard import find_secrets, neutralize_result, risky_files  # noqa: E402
 from validate_changes import validate  # noqa: E402
 
-# The orchestrator's reader of the agents' YAML, so the scope here is read exactly as the approval read it.
+# The engine's Python reader of the agents' YAML; orchestrate.cs reads it the same way (ADR-0034), so the scope
+# here is read exactly as the approval read it.
 _spec = importlib.util.spec_from_file_location(
-    "orchestrate", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "orchestrate.py"))
-_orch = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_orch)
+    "agent_yaml", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agent_yaml.py"))
+_yaml = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_yaml)
 
 TITLES = {"ba": "BA", "planner": "Planner", "coder": "Coder", "reviewer": "Reviewer"}
 WRITERS = ("planner", "coder")
@@ -88,7 +89,7 @@ def plan_paths(target: str, issue: str, pr: str, bot: str) -> str:
     if not found:
         return ""
     found.sort(key=lambda c: c.get("created_at", ""))
-    paths = _orch.yaml_list(_orch.yaml_block(found[-1]["body"]), "paths")
+    paths = _yaml.yaml_list(_yaml.yaml_block(found[-1]["body"]), "paths")
     return "\n".join(paths or [])
 
 
