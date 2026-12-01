@@ -45,8 +45,8 @@ text as zero, and it is safe only because the adapter refuses such text before t
 - Results whose counts are plain integers behave as before. The change is observable only on the refused inputs.
 - **Principle X, resolved as a versioned change.** Principle X says contracts in use today are the v1 baseline and MUST
   keep being accepted until a versioned replacement is approved. R1 refuses baseline results that the Python accepts.
-  The owner chose to record R1 as that versioned change for the count fields. The constitution is not amended by this
-  ADR. A follow-up must record the change in Principle X or in a new result version before R1 is implemented.
+  The owner chose to record R1 as that versioned change for the count fields. Constitution 2.1.0 records it in Principle X
+  (PR #87), so R1 may now be implemented. This ADR itself does not amend the constitution.
 
 ## Alternatives
 
