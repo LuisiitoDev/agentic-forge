@@ -41,7 +41,7 @@ Settings, Secrets and variables, Actions:
 - [ ] Every agent runs on Claude Code inside AWF (`forge-<agent>-claude`, secret `CLAUDE_CODE_OAUTH_TOKEN`; [ADR-0022](decisions/0022-all-agents-on-claude-in-awf.md), [ADR-0024](decisions/0024-claude-code-only.md)).
       The App needs actions, code scanning, Dependabot and secret scanning read access for the Reviewer's token.
       Only the BA has run on this design: expect to fix the first run of each other agent.
-- [ ] `ENGINE_REF` is a full commit SHA of the engine that has `.github/forge/intake.py`. The allowlist is the
+- [ ] `ENGINE_REF` is a full commit SHA of the engine that has `.github/forge/intake.cs` (or `intake.py`, before [ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md)). The allowlist is the
       variable `FORGE_ALLOWED_TARGETS` only.
 
 ## 3. Dispatch token
@@ -133,7 +133,7 @@ For every item above, write **Verified**, **Failed (why)** or **Workaround**:
 | Symptom | First thing to check |
 | --- | --- |
 | Target `forge` run fails at `uses:` | Engine access setting (step 4), the pin exists, repository is spelled as in the template |
-| Intake checkout fails | Dispatch token cannot read the engine; or `ENGINE_REF` does not contain `.github/forge/intake.py` |
+| Intake checkout fails | Dispatch token cannot read the engine; or `ENGINE_REF` does not contain `.github/forge/intake.cs` |
 | Dispatch returns 403 or 404 | Dispatch token scope, repository, `Contents: write` |
 | Orchestrator skipped | `FORGE_ALLOWED_TARGETS` (the only allowlist), malformed sender |
 | Request `blocked` with "did not start" or "did not finish" | The orchestrator's log (`waiting for ... run`), the agent run's title (`forge-<agent>-claude OWNER/REPO#N`), the 55 minute limit |

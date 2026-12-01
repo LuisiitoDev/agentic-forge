@@ -168,8 +168,10 @@ class Preflight:
 
                 # The caller runs the intake at the pinned ref, so the engine must have that ref.
                 if re.fullmatch(r"[A-Za-z0-9._/-]+", cref) and "<" not in cref:
-                    pinned = self.decode(self.eng("api", f"repos/{engine}/contents/.github/forge/intake.py?ref={cref}",
-                                                  "--jq", ".content"))
+                    # intake.cs since ADR-0034; a caller pinned to an older ref runs intake.py.
+                    pinned = next((c for c in (self.decode(self.eng(
+                        "api", f"repos/{engine}/contents/.github/forge/{name}?ref={cref}", "--jq", ".content"))
+                        for name in ("intake.cs", "intake.py")) if c), "")
                     if pinned:
                         r("PASS", "pinned ref", f"the intake exists at `{cref}` in the engine")
                     else:

@@ -17,14 +17,14 @@ policy ([security](security-and-governance.md)). Intake is an early filter, **ne
 | --- | --- | --- |
 | Caller workflow | Target repository | Triggers on `issues: [labeled]` only ([ADR-0029](decisions/0029-labels-are-the-only-trigger.md)); calls the intake workflow pinned to a tag or SHA. No logic |
 | Intake workflow | Engine repository, `on: workflow_call` | Runs the steps below |
-| `intake.py` | Engine repository, `.github/forge/` | The decision logic, testable without GitHub. Same style as `orchestrate.py` |
+| `intake.cs` | Engine repository, `.github/forge/` | The decision logic, testable without GitHub. A .NET 10 file-based app, like `orchestrate.cs` ([ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md)) |
 
-Only `intake.py` is covered by the tests here. The two workflow files are thin: they map GitHub's event context
-to the variables in section 3 and call `intake.py`, which calls `decide` and `send`.
+Only `intake.cs` is covered by the tests here. The two workflow files are thin: they map GitHub's event context
+to the variables in section 3 and run `intake.cs`, which calls `Decide` and `Send`.
 
-## 3. Interface of `intake.py`
+## 3. Interface of `intake.cs`
 
-The script is sourced and exposes two functions. It sets no options of its own beyond `set -euo pipefail`.
+The script has two functions, `Intake.Decide` and `Intake.Send`; run with `dotnet run intake.cs`, it calls both.
 
 ### Inputs (environment)
 
@@ -44,7 +44,7 @@ The script is sourced and exposes two functions. It sets no options of its own b
 
 No input carries issue title, body or comment text. Intake never reads them.
 
-### `decide(env)`
+### `Decide(env)`
 
 Prints exactly one line to stdout and returns 0, whatever the decision:
 
@@ -54,7 +54,7 @@ Prints exactly one line to stdout and returns 0, whatever the decision:
 It never prints the input values themselves in the reason, so hostile content cannot reach the log or a
 workflow command.
 
-### `send`
+### `Send`
 
 Takes the payload and starts the orchestrator with
 `gh api -X POST repos/$ENGINE_REPO/actions/workflows/forge-orchestrator.yml/dispatches`, body
@@ -106,7 +106,7 @@ Exactly these fields, the contract the orchestrator reads, documented in the hea
   reason, and never execute.
 - **No content:** the payload has no title, body or comment text.
 - **Deterministic:** the same inputs give the same output.
-- **Token handling:** `send` uses only `DISPATCH_TOKEN`, to the engine repository only.
+- **Token handling:** `Send` uses only `DISPATCH_TOKEN`, to the engine repository only.
 
 ## 6. Test matrix
 
@@ -129,9 +129,9 @@ Exactly these fields, the contract the orchestrator reads, documented in the hea
 | I-15 | Payload has exactly the fields of section 4, `issue` is a number | exact match |
 | I-16 | Every ignore is one line starting with `ignore ` and returns 0 | holds |
 | I-17 | Reason never contains the hostile input | holds |
-| I-18 | `send` calls the dispatch endpoint of `ENGINE_REPO` with event type `forge` and the payload | holds |
-| I-19 | `send` fails when `gh` fails | non-zero |
-| I-20 | `send` uses `DISPATCH_TOKEN`, not another token | holds |
+| I-18 | `Send` calls the dispatch endpoint of `ENGINE_REPO` with event type `forge` and the payload | holds |
+| I-19 | `Send` fails when `gh` fails | non-zero |
+| I-20 | `Send` uses `DISPATCH_TOKEN`, not another token | holds |
 
 ## 7. The workflows
 
@@ -144,7 +144,7 @@ no logic, the shipped allowlist is empty).
   here. It pins the intake workflow and passes the same pin as `engine-ref`.
 - **Intake workflow:** [.github/workflows/forge-intake.yml](../.github/workflows/forge-intake.yml), `workflow_call`
   with the input `engine-ref` and the secret `dispatch-token`. It checks out `.github/forge` of the engine at
-  `engine-ref`, maps the event to section 3 through `env`, runs `decide` and, on `dispatch`, `send`.
+  `engine-ref`, maps the event to section 3 through `env`, runs `Decide` and, on `dispatch`, `Send`.
 - **Allowlist:** none here. The only one is the orchestrator's variable `FORGE_ALLOWED_TARGETS` ([ADR-0032](decisions/0032-one-allowlist.md)).
 - **Bot login:** intake passes none. The App's bot is always `Bot` type, which rule 2 already ignores.
 
@@ -163,7 +163,7 @@ no logic, the shipped allowlist is empty).
 
 ## 9. Definition of done
 
-- `intake.py` passes every case in section 6.
+- `intake.cs` passes every case in section 6.
 - `test_intake.py` is part of `python3 .github/forge/tests/run.py`.
 - The orchestrator tests (`python3 .github/forge/tests/run.py`) still pass.
 - The intake and caller workflows exist and follow section 7 (done, unverified on GitHub).

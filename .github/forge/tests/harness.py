@@ -1,4 +1,5 @@
 """Shared helpers for the tests that run a script against the fake `gh` in tests/bin."""
+import hashlib
 import json
 import os
 import re
@@ -14,6 +15,53 @@ FORGE = os.path.join(ROOT, ".github", "forge")
 BIN = os.path.join(HERE, "bin")
 
 BOT = "forge[bot]"
+
+_BUILT = {}
+
+
+def csharp(name):
+    """The command that runs the C# file-based app .github/forge/<name>.cs (ADR-0034). Built once per source, with the
+    FORGE_TEST hook compiled in, into a cache outside the repository. Without `--test` it behaves as in production."""
+    src = os.path.join(FORGE, f"{name}.cs")
+    if src not in _BUILT:
+        with open(src, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()[:16]
+        out = os.path.join(tempfile.gettempdir(), "agentic-forge-cs", f"{name}-{digest}")
+        dll = os.path.join(out, f"{name}.dll")
+        if not os.path.isfile(dll):
+            r = subprocess.run(["dotnet", "build", src, "-p:DefineConstants=FORGE_TEST", "-o", out, "-nologo",
+                                "-v:q"], capture_output=True, text=True)
+            if r.returncode != 0:
+                raise RuntimeError(f"dotnet build {name}.cs failed:\n{r.stdout}{r.stderr}")
+        _BUILT[src] = ["dotnet", dll]
+    return _BUILT[src]
+
+
+class Hook:
+    """The FORGE_TEST hook of a C# script: one JSON request per line in, one `@@<json>` answer per line out. Lines
+    before the answer are what the call printed (`printed`)."""
+
+    def __init__(self, name):
+        self.proc = subprocess.Popen(csharp(name) + ["--test"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     text=True, env=dict(os.environ, PATH=BIN + os.pathsep + os.environ["PATH"]))
+        self.printed = ""
+
+    def call(self, request):
+        self.proc.stdin.write(json.dumps(request) + "\n")
+        self.proc.stdin.flush()
+        printed = []
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                raise RuntimeError("the test hook exited")
+            if line.startswith("@@"):
+                self.printed = "".join(printed)
+                return json.loads(line[2:])
+            printed.append(line)
+
+    def close(self):
+        self.proc.stdin.close()
+        self.proc.wait()
 
 
 def cm(body, created_at, user=BOT):
@@ -67,6 +115,9 @@ class FakeHub(unittest.TestCase):
     def script(self, path, env, stdin=None):
         return subprocess.run([sys.executable, path], env=env, input=stdin, capture_output=True, text=True)
 
+    def cs(self, name, env, stdin=None):
+        return subprocess.run(csharp(name), env=env, input=stdin, capture_output=True, text=True)
+
     def unhandled(self):
         return self.read("unhandled.log")
 
@@ -76,7 +127,7 @@ ORCH_ENV = dict(TARGET="o/r", ISSUE="12", TARGET_TOKEN="t", ENGINE_TOKEN="e", EN
 
 
 class OrchestratorHub(FakeHub):
-    """Runs orchestrate.py on a scenario and checks what it dispatched, labeled and posted."""
+    """Runs orchestrate.cs on a scenario and checks what it dispatched, labeled and posted."""
 
     def orchestrate(self, labels="", comments=None, pulls=None, pr_comments=None, files=None, setup=None, **env):
         self.reset()
@@ -88,7 +139,7 @@ class OrchestratorHub(FakeHub):
         self.write("files.json", files or [])
         if setup:
             setup()
-        r = self.script(os.path.join(FORGE, "orchestrate.py"), self.env(**ORCH_ENV, **env))
+        r = self.cs("orchestrate", self.env(**ORCH_ENV, **env))
         self.stderr = r.stderr
         return r
 

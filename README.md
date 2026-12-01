@@ -253,7 +253,7 @@ Each run has two jobs:
    both for credentials, then comments, opens or updates the draft PR, or pushes to the plan branch, with a separate
    token (see [Defenses against prompt injection](#defenses-against-prompt-injection)).
 
-**Orchestrator** (`.github/workflows/forge-orchestrator.yml` and `.github/forge/orchestrate.py`) is plain,
+**Orchestrator** (`.github/workflows/forge-orchestrator.yml` and `.github/forge/orchestrate.cs`, a .NET 10 file-based app, [ADR-0034](docs/decisions/0034-intake-and-orchestrator-in-csharp.md)) is plain,
 deterministic Actions code. No model runs in it. It:
 
 1. Validates the event and checks the target against the one allowlist (`FORGE_ALLOWED_TARGETS`) **before** any credential exists.

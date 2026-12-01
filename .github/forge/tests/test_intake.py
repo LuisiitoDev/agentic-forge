@@ -1,15 +1,37 @@
 #!/usr/bin/env python3
 """Tests for the intake decision logic (docs/intake-spec.md). No network, no GitHub: `gh` is the fake in tests/bin."""
-import importlib.util
 import json
-import os
 import unittest
 
-from harness import FORGE, FakeHub
+from harness import FakeHub, Hook
 
-spec = importlib.util.spec_from_file_location("intake", os.path.join(FORGE, "intake.py"))
-intake = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(intake)
+
+class _Intake:
+    """Decide and Send of intake.cs, through its test hook. Send's failure is a RuntimeError, as it was in Python."""
+
+    hook = None
+
+    def _call(self, request):
+        if _Intake.hook is None:
+            _Intake.hook = Hook("intake")
+        answer = _Intake.hook.call(request)
+        if "error" in answer:
+            raise RuntimeError(answer["error"])
+        return answer["ok"]
+
+    def decide(self, env):
+        return self._call({"fn": "decide", "env": env})
+
+    def send(self, payload, env):
+        return self._call({"fn": "send", "payload": payload, "env": env})
+
+
+intake = _Intake()
+
+
+def tearDownModule():
+    if _Intake.hook:
+        _Intake.hook.close()
 
 DEFAULTS = dict(EVENT_NAME="issues", ACTION="labeled", REPO="me/app", SENDER="alice", SENDER_TYPE="User", ISSUE="7",
                 IS_PR="false", LABEL="forge", ISSUE_LABELS="", BOT_LOGIN="my-forge[bot]",

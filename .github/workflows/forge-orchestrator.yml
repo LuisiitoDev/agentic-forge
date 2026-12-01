@@ -14,7 +14,8 @@ name: forge-orchestrator
 # next stage, in the same job, until a human gate or a failure ends the chain (ADR-0018). It does not listen for
 # `workflow_run`: GitHub does not deliver it for runs started with the workflow token (checked on 2026-11-20).
 #
-# The logic lives in .github/forge/orchestrate.py so it can be tested without GitHub.
+# The logic lives in .github/forge/orchestrate.cs, a .NET 10 file-based app (ADR-0034), so it can be tested without
+# GitHub.
 #
 # Required configuration (repository variables and secrets):
 #   vars.FORGE_APP_ID              client id of the GitHub App installed on each target
@@ -193,6 +194,12 @@ jobs:
           sparse-checkout: .github/forge
           persist-credentials: false
 
+      # The script is a .NET 10 file-based app (ADR-0034).
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
       # A token for the one target repository, with only the access the orchestrator needs.
       - name: Create a token scoped to the target repository
         id: app
@@ -233,4 +240,6 @@ jobs:
           FORGE_AWAIT: "1"
           # Optional, seconds; capped at 3300 by the script. Lower it only to test the hand-off.
           FORGE_TOKEN_BUDGET: ${{ vars.FORGE_TOKEN_BUDGET }}
-        run: python3 .github/forge/orchestrate.py
+          DOTNET_NOLOGO: "1"
+          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+        run: dotnet run .github/forge/orchestrate.cs
