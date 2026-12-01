@@ -7,10 +7,10 @@ namespace AgenticForge.IntegrationTest;
 public sealed class YamlReadersTests
 {
     private static readonly string[] PlannerPaths = ["src/app", "infra"];
-    private static readonly string[] CrLfLines = ["status: ready\r"];
+    private static readonly string[] CrLfLines = ["status: ready"];
     private static readonly string[] QuotedStatusLines = ["status: \"complete\""];
     private static readonly string[] FlowListLines = ["paths: [\"a,b\", c]"];
-    private static readonly string[] FlowListExpected = ["\"a", "b\"", "c"];
+    private static readonly string[] FlowListExpected = ["a,b", "c"];
     private static readonly string[] MissingLines = ["other: value"];
     private static readonly string[] UnterminatedLines = ["status: pending", "paths:", "  - src/a"];
 
@@ -33,7 +33,7 @@ public sealed class YamlReadersTests
         IReadOnlyList<string> lines = YamlBlock.Lines("```yaml\r\nstatus: ready\r\n```");
 
         Assert.Equal(CrLfLines, lines);
-        Assert.Equal("ready\r", YamlScalars.Field(lines, "status"));
+        Assert.Equal("ready", YamlScalars.Field(lines, "status"));
     }
 
     [Fact]
@@ -45,15 +45,15 @@ public sealed class YamlReadersTests
     [Theory]
     [InlineData("tasks:\n  infra: 2   ", "tasks", "infra", "2   ")]
     [InlineData("tasks:\n  app: 3  # note", "tasks", "app", "3")]
-    [InlineData("tasks: # c\n  app: 3", "tasks", "app", "")]
-    [InlineData("tasks:\n  group:\n    app: first\n  app: second", "tasks", "app", "first")]
+    [InlineData("tasks: # c\n  app: 3", "tasks", "app", "3")]
+    [InlineData("tasks:\n  group:\n    app: first\n  app: second", "tasks", "app", "second")]
     public void NestedMatchesPythonBehavior(string source, string parent, string key, string expected)
     {
         Assert.Equal(expected, YamlScalars.Nested(source.Split('\n'), parent, key));
     }
 
     [Fact]
-    public void FlowListSplitsQuotedComma()
+    public void FlowListKeepsQuotedCommaInsideItem()
     {
         Assert.Equal(FlowListExpected, YamlLists.List(FlowListLines, "paths"));
     }

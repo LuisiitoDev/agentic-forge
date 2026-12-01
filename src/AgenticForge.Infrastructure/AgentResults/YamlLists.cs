@@ -29,7 +29,7 @@ public static class YamlLists
                     string body = rest[1..^1].Trim();
                     return body.Length == 0
                         ? Array.Empty<string>()
-                        : body.Split(',').Select(Scalar).ToArray();
+                        : SplitFlowListItems(body).Select(Scalar).ToArray();
                 }
 
                 return null;
@@ -58,6 +58,61 @@ public static class YamlLists
         }
 
         return output;
+    }
+
+    private static IEnumerable<string> SplitFlowListItems(string body)
+    {
+        int start = 0;
+        char quote = '\0';
+        bool escaped = false;
+
+        for (int index = 0; index < body.Length; index++)
+        {
+            char current = body[index];
+            if (quote == '"')
+            {
+                if (escaped)
+                {
+                    escaped = false;
+                }
+                else if (current == '\\')
+                {
+                    escaped = true;
+                }
+                else if (current == '"')
+                {
+                    quote = '\0';
+                }
+
+                continue;
+            }
+
+            if (quote == '\'')
+            {
+                if (current == '\'' && index + 1 < body.Length && body[index + 1] == '\'')
+                {
+                    index++;
+                }
+                else if (current == '\'')
+                {
+                    quote = '\0';
+                }
+
+                continue;
+            }
+
+            if (current is '"' or '\'')
+            {
+                quote = current;
+            }
+            else if (current == ',')
+            {
+                yield return body[start..index];
+                start = index + 1;
+            }
+        }
+
+        yield return body[start..];
     }
 
     private static string Scalar(string value)

@@ -24,22 +24,43 @@ public static class YamlScalars
     public static string Nested(IReadOnlyList<string> lines, string parent, string key)
     {
         bool inParent = false;
+        int parentIndent = 0;
+        int? childIndent = null;
         foreach (string line in lines)
         {
-            if (Regex.IsMatch(line, "^" + Regex.Escape(parent) + @":\s*$", RegexOptions.None))
+            Match parentMatch = Regex.Match(
+                line,
+                @"^(?<indent> *)" + Regex.Escape(parent) + @":[ \t]*(?:#.*)?$",
+                RegexOptions.None);
+            if (parentMatch.Success)
             {
                 inParent = true;
+                parentIndent = parentMatch.Groups["indent"].Length;
+                childIndent = null;
                 continue;
             }
 
-            if (inParent && Regex.IsMatch(line, @"^[^\s]", RegexOptions.None))
+            if (!inParent || Regex.IsMatch(line, @"^\s*(?:#.*)?$", RegexOptions.None))
             {
-                inParent = false;
+                continue;
             }
 
-            if (inParent && Regex.IsMatch(line, @"^\s+" + Regex.Escape(key) + ":", RegexOptions.None))
+            int indentation = line.Length - line.TrimStart(' ').Length;
+            if (indentation <= parentIndent)
             {
-                string value = Regex.Replace(line, @"^\s+" + Regex.Escape(key) + @":\s*", "", RegexOptions.None);
+                inParent = false;
+                continue;
+            }
+
+            childIndent ??= indentation;
+            if (indentation == childIndent
+                && Regex.IsMatch(line, @"^ *" + Regex.Escape(key) + ":", RegexOptions.None))
+            {
+                string value = Regex.Replace(
+                    line,
+                    @"^ *" + Regex.Escape(key) + @":[ \t]*",
+                    "",
+                    RegexOptions.None);
                 return Regex.Replace(value, @"\s+#.*$", "", RegexOptions.None);
             }
         }

@@ -16,7 +16,8 @@ public static class YamlBlock
         bool inside = false;
         foreach (string line in body.Split('\n'))
         {
-            if (line.StartsWith("```yaml", StringComparison.Ordinal))
+            string normalizedLine = line.TrimEnd('\r');
+            if (normalizedLine.StartsWith("```yaml", StringComparison.Ordinal))
             {
                 if (inside)
                 {
@@ -27,7 +28,7 @@ public static class YamlBlock
                 continue;
             }
 
-            if (line.StartsWith("```", StringComparison.Ordinal))
+            if (normalizedLine.StartsWith("```", StringComparison.Ordinal))
             {
                 if (inside)
                 {
@@ -39,7 +40,7 @@ public static class YamlBlock
 
             if (inside)
             {
-                lines.Add(line);
+                lines.Add(normalizedLine);
             }
         }
 
