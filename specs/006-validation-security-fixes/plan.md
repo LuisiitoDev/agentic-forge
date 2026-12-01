@@ -1,25 +1,21 @@
-# Plan: Validation Security Fixes
+# Plan: B-VAL-002 secret-scan fix
 
 **Status**: Draft, for owner approval
 
 ## Order
 
-1. **B-VAL-002 added-line extraction**: first add the validator regression tests, then update Python patch extraction to scan all added content while omitting diff metadata. Do not include a .NET validator port in this work; none exists yet. Its eventual behavior must follow the accepted specification and ADR.
-2. **Sensitive-path whitespace**: add Python and .NET path regression tests, then trim changed paths before sensitive-form matching in both implementations. Keep the existing scope form and configured-prefix normalization unchanged.
+1. Add the two regression tests in [spec 006](spec.md), Acceptance tests 1 and 2. Both must fail on the current code.
+2. Change `added_lines` in [`validate_changes.py`](../../.github/forge/claude/validate_changes.py) to extract added content by diff state: a `+++` line is a file header only outside a hunk. Then both tests pass.
 
-Both changes are independently reviewable deviations. Do not combine either with another port or behavior change.
+This is a single deviation. Do not combine it with the sensitive-path change in [spec 007](../007-sensitive-path-whitespace/plan.md), a port, or any other behavior change.
 
 ## Tests to add
 
-- [`.github/forge/tests/test_claude_scripts.py`](../../.github/forge/tests/test_claude_scripts.py): `added_lines` retains a `++` added-content line while excluding a `+++` file header.
-- [`.github/forge/tests/test_claude_scripts.py`](../../.github/forge/tests/test_claude_scripts.py): validator reports a credential on an added content line beginning with `+`, without echoing the value.
-- [`.github/forge/tests/test_orchestrate_parse.py`](../../.github/forge/tests/test_orchestrate_parse.py): sensitive matching recognizes a changed path with leading whitespace.
-- [`tests/AgenticForge.UnitTest/PathRulesTests.cs`](../../tests/AgenticForge.UnitTest/PathRulesTests.cs): sensitive hit rows expect a leading-whitespace path to match.
-- [`tests/AgenticForge.UnitTest/PathRulesTests.cs`](../../tests/AgenticForge.UnitTest/PathRulesTests.cs): `RepoPath.FoldedForm` trims surrounding whitespace and preserves the existing normalization behavior.
+- [`.github/forge/tests/test_claude_scripts.py`](../../.github/forge/tests/test_claude_scripts.py): `added_lines` keeps an in-hunk `+++token` line and excludes the `+++ b/` file header.
+- [`.github/forge/tests/test_claude_scripts.py`](../../.github/forge/tests/test_claude_scripts.py): the validator reports a credential on an in-hunk `+++` added line, without echoing the value.
 
-## Required ADRs
+## Required ADR
 
-- **ADR-0040 — Scan all added patch content in validation. Status: Proposed.** Authorizes the B-VAL-002 deviation from current Python behavior and defines the approved exclusion of diff metadata while scanning literal-plus content.
-- **ADR-0041 — Trim changed paths for sensitive matching. Status: Proposed.** Authorizes changing the Python reference and .NET path model for Q-2, including the leading-whitespace fail-open case.
+- **ADR-0040 — Scan all in-hunk added content in validation.** Status: Proposed. Authorizes the B-VAL-002 deviation and defines the header rule: a `+++` line is a header only outside a hunk.
 
-Create neither ADR in this spec-only work. Implementation must wait until the owner approves this spec and both ADRs are accepted.
+Do not create the ADR in this spec-only work. Implementation waits for owner approval of this spec and an accepted ADR-0040.
