@@ -1,0 +1,11 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "coder",
+  "status": "needs-clarification",
+  "body": "## Coder result: needs-clarification",
+  "tasks_done": [],
+  "tasks_not_done": ["T1"],
+  "build": "not-run",
+  "tests": "not-run"
+}

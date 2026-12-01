@@ -1,0 +1,9 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "ba",
+  "status": "complete",
+  "body": "## BA result: complete",
+  "type": "feature",
+  "target": "owner/other-repo"
+}

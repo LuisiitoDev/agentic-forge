@@ -1,0 +1,8 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "ba",
+  "status": "needs-clarification",
+  "body": "## BA result: needs-clarification\n\n```yaml\nstatus: needs-clarification\ntype: feature\n```\n\n### Questions\n1. Which screens does the change touch?\n",
+  "type": "feature"
+}

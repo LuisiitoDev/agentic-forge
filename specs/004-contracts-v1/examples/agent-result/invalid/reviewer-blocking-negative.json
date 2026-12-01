@@ -1,0 +1,12 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "reviewer",
+  "status": "blocked",
+  "body": "## Reviewer result: blocked",
+  "verdict": "blocked",
+  "build": "not-run",
+  "tests": "not-run",
+  "blocking": -1,
+  "advisory": 0
+}

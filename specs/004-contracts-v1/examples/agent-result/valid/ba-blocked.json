@@ -1,0 +1,8 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "ba",
+  "status": "blocked",
+  "body": "## BA result: blocked\n\n```yaml\nstatus: blocked\ntype: bug\n```\n\n### Reason\nThe request contradicts itself.\n",
+  "type": "bug"
+}

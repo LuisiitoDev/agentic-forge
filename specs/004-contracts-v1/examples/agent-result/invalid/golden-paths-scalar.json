@@ -1,0 +1,11 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "planner",
+  "status": "ready-for-review",
+  "body": "```yaml\npaths: src/a\n```",
+  "type": "feature",
+  "plan_dir": ".forge/requests/12/",
+  "tasks": {"app": 1},
+  "paths": "src/a"
+}

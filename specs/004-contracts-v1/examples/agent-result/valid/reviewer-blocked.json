@@ -1,0 +1,12 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "reviewer",
+  "status": "blocked",
+  "body": "## Reviewer result: blocked\n\n```yaml\nstatus: blocked\nverdict: blocked\nbuild: not-run\ntests: not-run\nblocking: 0\nadvisory: 0\n```\n\n### Reason\nThe CI log is not readable.\n",
+  "verdict": "blocked",
+  "build": "not-run",
+  "tests": "not-run",
+  "blocking": 0,
+  "advisory": 0
+}

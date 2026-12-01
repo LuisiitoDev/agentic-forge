@@ -1,0 +1,7 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "ba",
+  "type": "bug",
+  "body": "## BA result: complete\nno block here\nstatus: complete"
+}

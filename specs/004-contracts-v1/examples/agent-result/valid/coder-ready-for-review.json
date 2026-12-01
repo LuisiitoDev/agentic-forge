@@ -1,0 +1,11 @@
+{
+  "schema": "agentic-forge/agent-result/1",
+  "contractVersion": "1.0",
+  "agent": "coder",
+  "status": "ready-for-review",
+  "body": "## Coder result: ready-for-review\n\n```yaml\nstatus: ready-for-review\ntasks_done: [T1, T2]\ntasks_not_done: []\nbuild: passed\ntests: passed\n```\n\n### Summary\nAdded the greeting.\n",
+  "tasks_done": ["T1", "T2"],
+  "tasks_not_done": [],
+  "build": "passed",
+  "tests": "passed"
+}
