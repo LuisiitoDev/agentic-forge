@@ -32,8 +32,9 @@ independently; `result_status` calls it at lines 139-140. SPEC-008 describes the
 `.github/forge/claude/deliver.py:53-65` as stripping every quote and surrounding spaces, which can disagree with
 `yaml_field`.
 
-**Proposed refusal:** refuse a scalar whose quotes are not one matched pair of double quotes, or a `status:` value the
-two readers would read differently, with `quoting-ambiguous`.
+**Proposed refusal:** refuse a scalar that contains quote characters which are not exactly one matched pair of double
+quotes. An unquoted scalar is not refused for its quotes. Also refuse a `status:` value the two readers would read
+differently. All with `quoting-ambiguous`.
 
 **Baseline impact:** results such as `status: "complete` are accepted by the Python after its leading quote is removed;
 they would no longer be accepted. A quoted status that the two readers interpret differently would also be refused.

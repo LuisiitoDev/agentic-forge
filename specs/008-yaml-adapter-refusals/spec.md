@@ -7,7 +7,8 @@
 Specify the four refusals that the Infrastructure adapter must make when it turns an agent's Markdown YAML into the
 AgentResult JSON that [SPEC-004](../004-contracts-v1/plan.md) defines. The owner decided these on 2026-12-01 (D6 to D9).
 Each refusal changes what the Python reference does today, so each is a deliberate deviation. It needs owner approval and
-its own ADR (ADR-0043) before any code (Principle XII). This spec does not change the Python, the workflows or the contract.
+its own ADR before any code (Principle XII): ADR-0043 for R1, and ADR-0045 for R2 to R4. R5 to R8 are proposed in ADR-0045
+and are not in this spec yet. This spec does not change the Python, the workflows or the contract.
 
 ## Current Python behavior (the reference)
 
@@ -57,10 +58,10 @@ Tests live in the adapter's test project, which does not exist yet. None of them
 ## Parity impact
 
 Each refusal is a deliberate deviation. The Python keeps its current behavior until an approved change is implemented, and
-this spec does not change it. The deviation for each refusal is recorded in ADR-0043 before implementation. The .NET adapter
+this spec does not change it. The deviation for each refusal is recorded in ADR-0043 (R1) or ADR-0045 (R2 to R4) before implementation. The .NET adapter
 has no parity claim for R1 to R4, because it is not written yet.
 
 ## Approval and implementation boundary
 
 This document specifies behavior only. No source, workflow, Python or test change is part of this spec. The four refusals
-need owner approval and an accepted ADR-0043 before implementation.
+need owner approval and their accepted ADRs (ADR-0043 for R1, ADR-0045 for R2 to R4) before implementation.

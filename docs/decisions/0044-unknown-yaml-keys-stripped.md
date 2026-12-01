@@ -39,7 +39,9 @@ that this mapping is the boundary. That tension is unresolved. The owner must ch
    contract field.
 2. Amending the constitution to say that the adapter mapping is the boundary.
 
-This ADR does not choose between those options.
+The proposal in this ADR is option 1 from SPEC-004 D2, as the owner chose on 2026-12-01: the adapter strips unknown
+keys. Only its acceptance is pending the Principle X decision. This ADR does not choose between the two Principle X
+options above. The owner makes that choice when accepting it.
 
 ## Decision (proposed)
 
