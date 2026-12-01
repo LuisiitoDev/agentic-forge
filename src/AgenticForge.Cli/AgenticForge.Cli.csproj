@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Publish.props" Condition="'$(PublishProfile)' == 'prebuilt'" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>agentic-forge</AssemblyName>
+    <RootNamespace>AgenticForge.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AgenticForge.Infrastructure\AgenticForge.Infrastructure.csproj" />
+    <ProjectReference Include="..\AgenticForge.Application\AgenticForge.Application.csproj" />
+  </ItemGroup>
+</Project>

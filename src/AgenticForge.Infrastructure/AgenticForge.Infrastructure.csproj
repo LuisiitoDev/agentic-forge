@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\AgenticForge.Application\AgenticForge.Application.csproj" />
+    <ProjectReference Include="..\AgenticForge.Domain\AgenticForge.Domain.csproj" />
+    <ProjectReference Include="..\AgenticForge.Contracts\AgenticForge.Contracts.csproj" />
+  </ItemGroup>
+</Project>
