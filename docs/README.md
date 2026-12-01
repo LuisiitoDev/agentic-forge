@@ -41,6 +41,7 @@ What the engine does today. Read these first.
 | The contracts (payload types, JSON Schemas, validator) live in the Domain project; Domain may use `System.Text.Json` only in the contracts namespace | Accepted ([ADR-0037](decisions/0037-contracts-in-domain.md)). Amends [ADR-0035](decisions/0035-layered-dotnet-app.md) and Principles VIII and X |
 | The .NET tests are three projects: `AgenticForge.UnitTest`, `AgenticForge.IntegrationTest`, `AgenticForge.ArchitectureTest` | Accepted ([ADR-0038](decisions/0038-three-test-projects.md)). Supersedes the per-layer test projects in [ADR-0035](decisions/0035-layered-dotnet-app.md) (decision 2) |
 | AgentResult v1 requires only the envelope, `status`, and a planner's `paths` and `tasks.app`; other fields are checked when present | Accepted ([ADR-0042](decisions/0042-agent-result-required-fields.md)). Owner decision D1 of SPEC-004 |
+| The contract validator refuses keywords outside its JSON Schema subset; contract versions use major.minor with only `1.0` supported, and breaking changes get a new major schema | Proposed ([ADR-0039](decisions/0039-contract-validator-and-versioning.md)); needs owner acceptance |
 | Refuse `..` anywhere in a repository path in the orchestrator's rules (named difference from the Python) | Accepted ([ADR-0036](decisions/0036-traversal-refused-anywhere.md)) |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
