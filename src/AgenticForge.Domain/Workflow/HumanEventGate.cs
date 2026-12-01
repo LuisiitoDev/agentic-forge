@@ -3,21 +3,6 @@ using AgenticForge.Domain.Approval;
 
 namespace AgenticForge.Domain.Workflow;
 
-public enum HumanRoute
-{
-    Ignored,
-    StartRequest,
-    Approve,
-    Resume,
-    Retry,
-}
-
-/// <summary>
-/// The route of a human label event. <paramref name="ConsumedLabel"/> is the signal label Application removes first
-/// (`clarified` and `retry` are signals, not states: orchestrate.py:641-646).
-/// </summary>
-public sealed record HumanDecision(HumanRoute Route, Reason Reason, string? ConsumedLabel);
-
 public static class HumanEventGate
 {
     /// <summary>
@@ -51,3 +36,4 @@ public static class HumanEventGate
         };
     }
 }
+

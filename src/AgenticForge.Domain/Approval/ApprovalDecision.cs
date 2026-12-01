@@ -3,20 +3,6 @@ using AgenticForge.Domain.Workflow;
 
 namespace AgenticForge.Domain.Approval;
 
-public enum ApprovalRefusal
-{
-    NotAwaitingApproval,
-    RequesterUnknown,
-    SelfApproval,
-    NoPlanPullRequest,
-    NoPlannerResult,
-    PlanNotReadyForReview,
-    PlanPathsUnreadable,
-    SensitiveNeedsAdminOrMaintain,
-    NoDeclaredPaths,
-    InfrastructureTasks,
-}
-
 /// <summary>
 /// The result of an approval. A refusal removes `ready-for-dev` and posts the refusal (DR-010). An acceptance carries the
 /// next transition: the Coder dispatch, or a block when the plan has no application tasks (DR-019).
@@ -39,3 +25,4 @@ public sealed record ApprovalDecision
 
     public static ApprovalDecision Accepted(Workflow.Transition next) => new() { Next = next };
 }
+

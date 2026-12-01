@@ -147,7 +147,7 @@ Each rule has an id `DR-nnn`, the Python it reproduces (`path:lines@470a3f9`) an
 - SC-2: the only behaviour that differs from the Python is D-001 (DR-021, `..` anywhere). Every other row matches.
 - SC-3: `AR-01` and `AR-06` pass; the Domain has no reference to another project and no provider, GitHub, Claude or
   serialization type.
-- SC-4: `dotnet build tests/AgenticForge.Domain.Tests -c Release` has zero warnings and the tests pass.
+- SC-4: `dotnet build tests/AgenticForge.UnitTest -c Release` has zero warnings and the tests pass.
 
 ## Deviations
 

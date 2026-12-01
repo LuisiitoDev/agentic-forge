@@ -61,10 +61,14 @@ invent product behavior: undecided items go to the open questions in `docs/visio
 ### VIII. Clean Architecture, Enforced
 
 The .NET implementation MUST follow the Dependency Rule: source-code dependencies point inward only,
-`Cli -> Infrastructure -> Application -> Domain`. Domain MUST NOT depend on Application, Infrastructure, GitHub
-or Claude Code types, or serialization frameworks. Application defines the ports (interfaces) it needs, in
-application-owned types, and MUST NOT reference Infrastructure or leak provider or GitHub SDK types. Infrastructure
-implements the ports and holds GitHub, git, process, filesystem and Claude Code details. Cli is the composition
+`Cli -> Infrastructure -> Application -> Domain`. The Domain project holds the business rules and the contracts
+(Principle X), the contracts in their own namespace, `AgenticForge.Domain.Contracts`. Domain MUST NOT depend on
+Application, Infrastructure, GitHub or Claude Code types, or on serialization frameworks, with one exception: the
+contracts namespace MAY use `System.Text.Json`, the platform JSON parser, to read and validate payloads. Outside that
+namespace Domain MUST NOT use it, and no public Domain signature may expose a JSON type. Application defines the ports
+(interfaces) it needs, in application-owned types, MUST NOT reference Infrastructure or the contracts namespace, and
+MUST NOT leak provider or GitHub SDK types. Infrastructure implements the ports and holds GitHub, git, process,
+filesystem and Claude Code details. Cli is the composition
 root: it parses arguments, wires dependencies, calls a use case and returns an exit code, and MUST NOT contain
 business rules or routing decisions. Project references MUST NOT form cycles. Automated architecture tests MUST
 fail the build on any forbidden reference or type leak; folder layout alone is not enforcement.
@@ -86,10 +90,11 @@ Every boundary that crosses a trust or process line (request, agent execution re
 plan, change set, review evidence) is defined by a versioned JSON Schema with documentation and examples.
 Payloads MUST be validated at runtime in both directions; an unsupported version, a missing required field or,
 where the contract forbids them, an unexpected field MUST be rejected, never guessed. Contracts MUST NOT contain
-provider-specific fields and MUST NOT reference Domain or Application types. Claude Code output is normalized
-by an Infrastructure adapter before the Application consumes it. Contracts are not domain entities: they are
-mapped to application or domain models by the layer that needs them, so Domain independence is never traded for
-serialization convenience. Contracts in use today (the result heading and YAML, dispatch inputs) are the v1
+provider-specific fields and MUST NOT reference Application types or the Domain's decision types (workflow, approval
+and path rules). Contracts live in the Domain project, in the contracts namespace, apart from those decision types.
+Claude Code output is normalized by an Infrastructure adapter before the Application consumes it. A contract is not
+a domain entity: the layer that needs it maps the payload to an application or domain model, so the decision code
+never takes a payload's shape as its model. Contracts in use today (the result heading and YAML, dispatch inputs) are the v1
 baseline and MUST keep being accepted until a versioned replacement is approved.
 
 ### XI. A Valid Contract Is Not an Authorization
@@ -167,4 +172,4 @@ guidance, PATCH for clarifications. Compliance is reviewed on every pull request
 deviation from a principle MUST be justified in the PR description. Principles I and II are NON-NEGOTIABLE:
 they change only with a MAJOR amendment and a superseding ADR.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-30
+**Version**: 2.0.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-01

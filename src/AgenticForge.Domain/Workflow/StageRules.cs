@@ -7,6 +7,37 @@ namespace AgenticForge.Domain.Workflow;
 /// <summary>Stage transitions: what an agent's result, a retry, a launch, a start and a resume decide (DR-001 to DR-009).</summary>
 public static class StageRules
 {
+    /// <summary>
+    /// What a finished run decides (DR-003, orchestrate.py:667-694). The table is read in order and the first matching row
+    /// decides; a status with no row blocks the request. Adding a transition means adding a row, not changing a branch.
+    /// </summary>
+    private static readonly RunRule[] RunRules =
+    [
+        new RunRule(Stage.Ba, AgentStatus.Complete, _ => Transition.Send(Stage.Planner, ResultThread.Issue, StateEffect.Set(StateLabel.Planning))),
+
+        // A plan needs its PR before it can wait for approval (DR-003).
+        new RunRule(Stage.Planner, AgentStatus.ReadyForReview, run => run.PlanPrExists
+            ? Transition.Hold(StateEffect.Set(StateLabel.SpecReview), removeReadyForDev: true)
+            : Transition.Block(Reason.NoPullRequest)),
+
+        new RunRule(Stage.Coder, AgentStatus.ReadyForReview, _ => new Transition
+        {
+            Outcome = Outcome.Review,
+            Thread = ResultThread.PlanPullRequest,
+        }),
+
+        new RunRule(Stage.Reviewer, AgentStatus.Pass, _ => Transition.Hold(StateEffect.Set(StateLabel.NeedsReview))),
+
+        new RunRule(Stage.Reviewer, AgentStatus.ChangesRequested, _ =>
+            Transition.Send(Stage.Planner, ResultThread.PlanPullRequest, StateEffect.Set(StateLabel.Planning), removeReadyForDev: true)),
+
+        new RunRule(Stage.Ba, AgentStatus.NeedsClarification, AskClarification),
+        new RunRule(Stage.Planner, AgentStatus.NeedsClarification, AskClarification),
+
+        // Any stage that reports itself blocked.
+        new RunRule(null, AgentStatus.Blocked, _ => Transition.Block(Reason.AgentBlocked)),
+    ];
+
     /// <summary>handle_agent (orchestrate.py:657-694) and its fresh-result check (653-655, 661-664).</summary>
     public static Transition AfterRun(AgentRun run)
     {
@@ -23,97 +54,54 @@ public static class StageRules
         }
 
         var status = run.Latest.Status;
-
-        // DR-003: the (stage, status) pair decides (orchestrate.py:667-694).
-        return (run.Stage, status) switch
-        {
-            (Stage.Ba, AgentStatus.Complete) =>
-                Transition.Send(Stage.Planner, ResultThread.Issue, StateEffect.Set(StateLabel.Planning)),
-
-            (Stage.Planner, AgentStatus.ReadyForReview) when !run.PlanPrExists => Transition.Block(Reason.NoPullRequest),
-            (Stage.Planner, AgentStatus.ReadyForReview) =>
-                Transition.Hold(StateEffect.Set(StateLabel.SpecReview), removeReadyForDev: true),
-
-            (Stage.Coder, AgentStatus.ReadyForReview) => new Transition
-            {
-                Outcome = Outcome.Review,
-                Thread = ResultThread.PlanPullRequest,
-            },
-
-            (Stage.Reviewer, AgentStatus.Pass) => Transition.Hold(StateEffect.Set(StateLabel.NeedsReview)),
-
-            (Stage.Reviewer, AgentStatus.ChangesRequested) =>
-                Transition.Send(Stage.Planner, ResultThread.PlanPullRequest, StateEffect.Set(StateLabel.Planning), removeReadyForDev: true),
-
-            (Stage.Ba or Stage.Planner, AgentStatus.NeedsClarification) => new Transition
-            {
-                Outcome = Outcome.Hold,
-                State = StateEffect.Set(StateLabel.NeedsClarification),
-                PostClarificationQuestions = true,
-            },
-
-            (_, AgentStatus.Blocked) => Transition.Block(Reason.AgentBlocked),
-
-            _ => Transition.Block(Reason.UnknownStatus),
-        };
+        var row = RunRules.FirstOrDefault(rule => rule.Matches(run.Stage, status));
+        return row?.Decide(run) ?? Transition.Block(Reason.UnknownStatus);
     }
 
-    /// <summary>
-    /// Facts for <see cref="Retry"/>: the state labels on the issue, the newest trusted result of any stage, whether the
-    /// plan PR exists and whether `ready-for-dev` is on the issue.
-    /// </summary>
-    public sealed record RetryFacts(
-        IReadOnlySet<StateLabel> PresentStateLabels,
-        TrustedResult? Newest,
-        bool PlanPrExists,
-        bool ReadyForDevPresent);
+    /// <summary>A clarification question holds the request and posts the questions (DR-003).</summary>
+    private static Transition AskClarification(AgentRun run) => new()
+    {
+        Outcome = Outcome.Hold,
+        State = StateEffect.Set(StateLabel.NeedsClarification),
+        PostClarificationQuestions = true,
+    };
 
     /// <summary>retry (orchestrate.py:597-622). The `retry` label is consumed by the caller first (see <see cref="HumanEventGate"/>).</summary>
-    public static Transition Retry(RetryFacts facts)
+    public static Transition Retry(RetryFacts facts) =>
+        facts.PresentStateLabels.Contains(StateLabel.Blocked)
+            ? RetryFrom(facts)
+            : Transition.Ignore(Reason.NotBlocked);
+
+    /// <summary>Continues from the newest trusted result: none, a blocked one, or the next stage of the table.</summary>
+    private static Transition RetryFrom(RetryFacts facts) => facts.Newest switch
     {
-        if (!facts.PresentStateLabels.Contains(StateLabel.Blocked))
-        {
-            return Transition.Ignore(Reason.NotBlocked);
-        }
+        null => Launch(Stage.Ba, facts.PlanPrExists, facts.ReadyForDevPresent),
+        { Status: AgentStatus.Blocked } blocked => Launch(blocked.Stage, facts.PlanPrExists, facts.ReadyForDevPresent),
+        var newest => ContinueFrom(newest, facts),
+    };
 
-        if (facts.Newest is null)
+    /// <summary>
+    /// The next stage (orchestrate.py:611-612); otherwise the Reviewer's pass or a clarification question holds the request
+    /// (orchestrate.py:619-620). Unlike handle_agent, no question comment is posted (Q-8).
+    /// </summary>
+    private static Transition ContinueFrom(TrustedResult newest, RetryFacts facts) =>
+        (NextStage(newest), newest.Stage, newest.Status) switch
         {
-            return Launch(Stage.Ba, facts.PlanPrExists, facts.ReadyForDevPresent);
-        }
-
-        var newest = facts.Newest;
-        if (newest.Status == AgentStatus.Blocked)
-        {
-            return Launch(newest.Stage, facts.PlanPrExists, facts.ReadyForDevPresent);
-        }
-
-        // The next-stage table (orchestrate.py:611-612).
-        var next = (newest.Stage, newest.Status) switch
-        {
-            (Stage.Ba, AgentStatus.Complete) => (Stage?)Stage.Planner,
-            (Stage.Planner, AgentStatus.ReadyForReview) => Stage.Coder,
-            (Stage.Coder, AgentStatus.ReadyForReview) => Stage.Reviewer,
-            (Stage.Reviewer, AgentStatus.ChangesRequested) => Stage.Planner,
-            _ => null,
+            ({ } next, _, _) => Launch(next, facts.PlanPrExists, facts.ReadyForDevPresent),
+            (_, Stage.Reviewer, AgentStatus.Pass) => Transition.Hold(StateEffect.Set(StateLabel.NeedsReview)),
+            (_, _, AgentStatus.NeedsClarification) => Transition.Hold(StateEffect.Set(StateLabel.NeedsClarification)),
+            _ => Transition.Block(Reason.NoStageToContinue),
         };
-        if (next is not null)
-        {
-            return Launch(next.Value, facts.PlanPrExists, facts.ReadyForDevPresent);
-        }
 
-        if (newest.Stage == Stage.Reviewer && newest.Status == AgentStatus.Pass)
-        {
-            return Transition.Hold(StateEffect.Set(StateLabel.NeedsReview));
-        }
-
-        // Any agent (orchestrate.py:619-620). Unlike handle_agent, no question comment is posted (Q-8).
-        if (newest.Status == AgentStatus.NeedsClarification)
-        {
-            return Transition.Hold(StateEffect.Set(StateLabel.NeedsClarification));
-        }
-
-        return Transition.Block(Reason.NoStageToContinue);
-    }
+    /// <summary>The next-stage table (orchestrate.py:611-612).</summary>
+    private static Stage? NextStage(TrustedResult newest) => (newest.Stage, newest.Status) switch
+    {
+        (Stage.Ba, AgentStatus.Complete) => (Stage?)Stage.Planner,
+        (Stage.Planner, AgentStatus.ReadyForReview) => Stage.Coder,
+        (Stage.Coder, AgentStatus.ReadyForReview) => Stage.Reviewer,
+        (Stage.Reviewer, AgentStatus.ChangesRequested) => Stage.Planner,
+        _ => null,
+    };
 
     /// <summary>launch (orchestrate.py:570-595): runs one stage again with the arguments it has at this point.</summary>
     public static Transition Launch(Stage stage, bool planPrExists, bool readyForDevPresent) => stage switch

@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/AgenticForge.Application/AgenticForge.Application.csproj" />
+    <Project Path="src/AgenticForge.Cli/AgenticForge.Cli.csproj" />
+    <Project Path="src/AgenticForge.Domain/AgenticForge.Domain.csproj" />
+    <Project Path="src/AgenticForge.Infrastructure/AgenticForge.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgenticForge.ArchitectureTest/AgenticForge.ArchitectureTest.csproj" />
+    <Project Path="tests/AgenticForge.IntegrationTest/AgenticForge.IntegrationTest.csproj" />
+    <Project Path="tests/AgenticForge.UnitTest/AgenticForge.UnitTest.csproj" />
+  </Folder>
+</Solution>

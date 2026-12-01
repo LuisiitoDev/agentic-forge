@@ -40,6 +40,6 @@
 
 ## Phase 6: Verify
 
-- [x] T050 `dotnet build tests/AgenticForge.Domain.Tests -c Release` with 0 warnings
-- [x] T051 `dotnet test tests/AgenticForge.Domain.Tests -c Release` passes
+- [x] T050 `dotnet build tests/AgenticForge.UnitTest -c Release` with 0 warnings
+- [x] T051 `dotnet test tests/AgenticForge.UnitTest -c Release` passes
 - [x] T052 `dotnet build AgenticForge.sln -c Release` once, at the end: succeeded, 0 warnings, 0 errors

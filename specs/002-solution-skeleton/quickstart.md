@@ -3,9 +3,9 @@
 Prerequisites: .NET SDK 10.0.401 or a later patch; no network to GitHub or a model.
 
 ```bash
-dotnet restore AgenticForge.sln
-dotnet build AgenticForge.sln -c Release          # expect 0 warnings, 0 errors
-dotnet test  AgenticForge.sln -c Release          # expect all pass
+dotnet restore AgenticForge.slnx
+dotnet build AgenticForge.slnx -c Release          # expect 0 warnings, 0 errors
+dotnet test  AgenticForge.slnx -c Release          # expect all pass
 dotnet run --project src/AgenticForge.Cli -- --version   # prints version, exit 0
 dotnet run --project src/AgenticForge.Cli                # usage on stderr, exit 2
 python3 .github/forge/tests/run.py                # unchanged Python suite, same result as before

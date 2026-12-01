@@ -2,7 +2,8 @@
 
 **Status:** Accepted (2026-12-01, owner approval of the draft). Supersedes
 [ADR-0034](0034-intake-and-orchestrator-in-csharp.md). The .NET code is built and tested locally; nothing here has run
-on GitHub.
+on GitHub. Decision 1's separate `AgenticForge.Contracts` project is superseded by
+[ADR-0037](0037-contracts-in-domain.md): the contracts live in `AgenticForge.Domain`.
 
 ## Context
 
@@ -34,8 +35,9 @@ must not be extended, and it is pending supersession by this ADR.
    - `AgenticForge.Cli`: the composition root. Parses arguments, wires dependencies, calls one use case and returns an
      exit code. References Infrastructure and Application, and holds no business rule.
    The allowed references are written in [docs/architecture/layering.md](../architecture/layering.md).
-2. **Each layer has its own test project** (`Domain.Tests`, `Application.Tests`, `Contracts.Tests`,
-   `Infrastructure.Tests`). A separate `Architecture.Tests` project references every source project and fails the build
+2. **Each layer has its own test project** (superseded by [ADR-0038](0038-three-test-projects.md): three test
+   projects, `UnitTest`, `IntegrationTest`, `ArchitectureTest`). The original text was: (`Domain.Tests`, `Application.Tests`,
+   `Contracts.Tests`, `Infrastructure.Tests`). A separate `Architecture.Tests` project references every source project and fails the build
    on any forbidden project reference or forbidden type use (Principle VIII). Architecture tests are not placed in a
    layer's own test project, because that would make Domain tests depend on Infrastructure and Cli. Tests need no GitHub
    and no model (Principle XIII). Each package needs a written justification in the plan or an ADR.

@@ -2,7 +2,7 @@
 
 The normalised form of one agent's result (BA, Planner, Coder, Reviewer). The Infrastructure adapter builds it from the
 agent's Markdown heading and YAML fence; the contract sees only JSON. Schema:
-[`src/AgenticForge.Contracts/Schemas/agent-result.v1.schema.json`](../../../src/AgenticForge.Contracts/Schemas/agent-result.v1.schema.json).
+[`src/AgenticForge.Domain/Contracts/Schemas/agent-result.v1.schema.json`](../../../src/AgenticForge.Domain/Contracts/Schemas/agent-result.v1.schema.json).
 Decisions and the disagreements with the Python reader: [plan.md](../plan.md).
 
 ## Envelope (every role)

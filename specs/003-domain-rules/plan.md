@@ -63,7 +63,7 @@ src/AgenticForge.Domain/
               ResultComment.cs, ResultTrust.cs, AgentRun.cs, StageRules.cs, HumanEventGate.cs
   Approval/   ApprovalPolicy.cs, ApprovalFacts.cs, ApprovalDecision.cs, HumanWriter.cs, TaskCount.cs
   Paths/      RepoPath.cs, PathScope.cs, SensitivePaths.cs, ReviewGate.cs
-tests/AgenticForge.Domain.Tests/
+tests/AgenticForge.UnitTest/
   WorkflowRulesTests.cs, ResultTrustTests.cs, ApprovalRulesTests.cs, PathRulesTests.cs, DeviationTests.cs
 ```
 

@@ -1,30 +1,5 @@
 namespace AgenticForge.Domain.Workflow;
 
-public enum Outcome
-{
-    /// <summary>Nothing to do; the event is logged and ignored.</summary>
-    Ignored,
-
-    /// <summary>Dispatch an agent workflow (see <see cref="Transition.Dispatch"/> and <see cref="Transition.Thread"/>).</summary>
-    Dispatch,
-
-    /// <summary>Run the review gate (DR-025) before the Reviewer is dispatched.</summary>
-    Review,
-
-    /// <summary>Change labels and wait; nothing is dispatched.</summary>
-    Hold,
-
-    /// <summary>The stage is blocked: the state becomes `blocked` and the reason is posted (DR-012).</summary>
-    Blocked,
-}
-
-/// <summary>Where a dispatched agent posts its result: the request issue, or the plan pull request once it exists.</summary>
-public enum ResultThread
-{
-    Issue,
-    PlanPullRequest,
-}
-
 /// <summary>
 /// One ordered decision. Application performs: remove `ready-for-dev` if <see cref="RemoveReadyForDev"/>, apply
 /// <see cref="State"/>, ensure labels if <see cref="EnsureLabels"/>, post the questions if
@@ -73,3 +48,4 @@ public sealed record Transition
         RemoveReadyForDev = removeReadyForDev,
     };
 }
+

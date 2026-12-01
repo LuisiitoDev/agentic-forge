@@ -1,15 +1,18 @@
 # Plan: SPEC-004 Contracts v1
 
 **Branch**: `feature/csharp-intake-orchestrate` | **Status**: draft for owner review | **Tracking**: Jira ME-18
-**Input**: the owner's SPEC-004 brief (contracts v1 in `src/AgenticForge.Contracts`), constitution Principles VIII to XIII,
+**Input**: the owner's SPEC-004 brief (contracts v1 in `src/AgenticForge.Domain/Contracts`), constitution Principles VIII to XIII,
 [ADR-0035](../../docs/decisions/0035-layered-dotnet-app.md), [layering](../../docs/architecture/layering.md),
 the behavioural baseline at `470a3f9` ([20-agent-pipeline](../001-behavioural-baseline/baseline/20-agent-pipeline.md),
 [21-validation-delivery](../001-behavioural-baseline/baseline/21-validation-delivery.md),
 [30-support](../001-behavioural-baseline/baseline/30-support.md) B-YAML rows) and the agent specs in `.github/forge/agents/`.
 
+> **Amended by [ADR-0037](../../docs/decisions/0037-contracts-in-domain.md):** the contracts are a namespace of
+> `AgenticForge.Domain` (folder `src/AgenticForge.Domain/Contracts/`), not a separate project. Paths below reflect that.
+
 ## Summary
 
-`AgenticForge.Contracts` gets two versioned payload contracts, **AgentResult v1** and **ChangeSet v1**, each a JSON Schema
+`AgenticForge.Domain.Contracts` gets two versioned payload contracts, **AgentResult v1** and **ChangeSet v1**, each a JSON Schema
 embedded in the assembly and checked by a small validator that this project owns. Each contract carries a schema id with its
 major version and a `contractVersion`; a version this reader does not support is refused, never guessed. The contracts
 take the normalised JSON form. The adapter that turns the agents' Markdown YAML into that JSON is Infrastructure and is not
@@ -80,11 +83,11 @@ flagged in the report.
 
 ## Decision (d): where the schemas live and how they are checked
 
-- Schemas: `src/AgenticForge.Contracts/Schemas/*.schema.json`, embedded resources (`LogicalName` is the file name). They
+- Schemas: `src/AgenticForge.Domain/Contracts/Schemas/*.schema.json`, embedded resources (`LogicalName` is the file name). They
   are read by `Contracts.AgentResultV1` and `Contracts.ChangeSetV1`. Reading a schema checks that it is inside the subset
   and that its `$id` matches the contract id.
 - Documentation: [contracts/agent-result.v1.md](contracts/agent-result.v1.md) and [contracts/change-set.v1.md](contracts/change-set.v1.md).
-- Examples: `examples/` in this folder. They are the **single source** of the test fixtures: `tests/AgenticForge.Contracts.Tests`
+- Examples: `examples/` in this folder. They are the **single source** of the test fixtures: `tests/AgenticForge.UnitTest/Contracts`
   links them into its output (`Content Include="..\..\specs\004-contracts-v1\examples\**\*.json"`), so the documented
   examples and the tested examples cannot drift.
 - Both directions: the same `Validate` call is for reading a payload in and for checking one before it is written out.
@@ -227,7 +230,7 @@ and `approval-claimed` (Principles I and II), `destination-chosen` (II), `unsupp
 
 ## Test plan and result
 
-Project: `tests/AgenticForge.Contracts.Tests` (xunit, deterministic, no network, no clock, no model). Fixtures are read from
+Project: `tests/AgenticForge.UnitTest/Contracts` (xunit, deterministic, no network, no clock, no model). Fixtures are read from
 the linked `examples/` folder. Test-only relaxation: `CA1707` (underscored test names) in that project only.
 
 - **Examples**: every valid fixture passes; every invalid fixture is refused; each example folder is non-empty (so a broken link fails loudly).
@@ -242,8 +245,8 @@ the linked `examples/` folder. Test-only relaxation: `CA1707` (underscored test 
   reject `3.0` and `"3"`; `minLength` counts code points; unexpected fields and duplicates are reported at the right
   JSON Pointer (with `/` and `~` escaped); `if`/`then` and `allOf` behave; `items` report the index; `const`, `enum`, `minimum`.
 
-Result: `dotnet build tests/AgenticForge.Contracts.Tests -c Release` gives **0 warnings, 0 errors**.
-`dotnet test tests/AgenticForge.Contracts.Tests -c Release` gives **151 passed, 0 failed**.
+Result: `dotnet build tests/AgenticForge.UnitTest -c Release` gives **0 warnings, 0 errors**.
+`dotnet test tests/AgenticForge.UnitTest -c Release` gives **151 passed, 0 failed**.
 Nothing here has run on GitHub, and no workflow or Python file changed.
 
 ## Constitution check
@@ -267,7 +270,7 @@ done yet.
 1. **D1, lenient required fields (parity).** Required in every status: `status`. For Planner also `paths` and `tasks.app`.
    Other template fields may be absent and are read as empty, as the Python reads them. This **supersedes** the strict
    field decisions above for those fields. **Follow-up:** change the AgentResult schemas, fixtures and tests in
-   `src/AgenticForge.Contracts`, which still implement strict v1.
+   `src/AgenticForge.Domain/Contracts`, which still implement strict v1.
 2. **D2, unknown keys (parity).** Unknown YAML keys are accepted and ignored, as the Python does. **Follow-up:** the
    schema must allow them, which changes the "Refused" position above.
 3. **D3, `tasks.infra` (parity).** It stays in v1 as an optional count. The refusal of infrastructure tasks stays in

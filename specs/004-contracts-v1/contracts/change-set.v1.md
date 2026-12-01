@@ -2,7 +2,7 @@
 
 The changes a writing agent left in its working copy: the changed paths (`names.txt`) and the patch (`changes.patch`).
 Schema:
-[`src/AgenticForge.Contracts/Schemas/change-set.v1.schema.json`](../../../src/AgenticForge.Contracts/Schemas/change-set.v1.schema.json).
+[`src/AgenticForge.Domain/Contracts/Schemas/change-set.v1.schema.json`](../../../src/AgenticForge.Domain/Contracts/Schemas/change-set.v1.schema.json).
 Decisions: [plan.md](../plan.md).
 
 ## Fields
