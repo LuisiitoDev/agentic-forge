@@ -32,12 +32,16 @@ independently; `result_status` calls it at lines 139-140. SPEC-008 describes the
 `.github/forge/claude/deliver.py:53-65` as stripping every quote and surrounding spaces, which can disagree with
 `yaml_field`.
 
-**Proposed refusal:** refuse a scalar that contains quote characters which are not exactly one matched pair of double
-quotes. An unquoted scalar is not refused for its quotes. Also refuse a `status:` value the two readers would read
-differently. All with `quoting-ambiguous`.
+**Proposed refusal:** refuse a flat scalar (a value read by `yaml_field`, such as `status`, `type`, `plan_dir` or a
+count) that contains quote characters which are not exactly one matched pair of double quotes. That includes a
+single-quoted value such as `'complete'`. An unquoted scalar is not refused for its quotes. List items are not refused
+for their quotes, because `_scalar` strips a matching pair of either kind. Also refuse a `status:` value the two readers
+would read differently. All with `quoting-ambiguous`.
 
 **Baseline impact:** results such as `status: "complete` are accepted by the Python after its leading quote is removed;
-they would no longer be accepted. A quoted status that the two readers interpret differently would also be refused.
+they would no longer be accepted. A single-quoted flat value such as `status: 'complete'`, which the Python reads as
+`'complete'`, would no longer be accepted. A quoted status that the two readers interpret differently would also be
+refused.
 
 ## R3 — Ambiguous flow lists and duplicate keys (`flow-list-ambiguous`, `duplicate-key`)
 
@@ -109,20 +113,18 @@ match. The refusal changes only the reason for that block. A count with a carria
 as 0 in the Python, which is the approval risk. R1 (ADR-0043) refuses it, so R7 adds nothing for counts. The case
 that changes is a CRLF `paths` list: the Python reads it correctly, and it would no longer be accepted.
 
-## R8 — Single quotes and `#` inside quotes (`quoting-ambiguous`)
+## R8 — `#` inside quotes (`quoting-ambiguous`)
 
 The Python `yaml_field` (`orchestrate.py:80-87`) strips only double quotes. `status: 'complete'` keeps its single quotes.
 Its comment removal, `\s+#.*$` at line 85, runs before the quote removal and cuts a double-quoted value at a `#` inside the
 quotes, so `"a # b"` reads as `a`. `_scalar` (line 105-109) strips single quotes in lists. No register row confirmed for these cases yet.
 
-**Proposed refusal:** extend R2 with `quoting-ambiguous` in two cases.
-- A flat scalar in single quotes (`status: 'complete'`). Single quotes are not stripped by `yaml_field`.
-- A `#` preceded by whitespace inside a quoted value, in a flat scalar or in a list item. The comment removal cuts it.
-  A single-quoted list item (`['src/app.cs']`) is not refused: `_scalar` strips its matching quotes, and the Python reads
-  it correctly.
+**Proposed refusal:** one case, with `quoting-ambiguous`. A `#` preceded by whitespace inside a quoted value, in a flat
+scalar or in a list item, is refused, because the comment removal cuts the value. Single-quoted values are covered by R2
+and are not repeated here.
 
-**Baseline impact:** a single-quoted flat value, which the Python reads as `'complete'`, would no longer be accepted. A
-double-quoted value with a `#` inside the quotes would also be refused. A single-quoted list item is not affected.
+**Baseline impact:** a double-quoted value with a `#` inside the quotes would be refused. A single-quoted list item such
+as `['src/app.cs']` is not affected, because the Python reads it correctly.
 
 ## Principle X and open questions
 

@@ -8,18 +8,27 @@
 
 ## Context
 
-SPEC-004 decision D2 states:
+SPEC-004 has two positions on unknown keys, and they conflict:
 
-> **Unknown keys.** The readers ignore unknown YAML keys; the contract refuses them.
-> Refused (Principles I, II, X). The adapter will reject a result with an extra key that the Python accepts.
+- The table row for D2 (`specs/004-contracts-v1/plan.md`, line 168) says the contract refuses unknown keys, and the
+  adapter rejects results with an extra key that the Python accepts.
+- The final **Decisions** item 2 (`plan.md`, line 274) says unknown YAML keys are accepted and ignored, as the Python does.
+  It says the schema must allow them, which supersedes the "Refused" row.
 
 The Python readers look up named YAML keys and ignore other keys. AgentResult v1 has `additionalProperties: false`, so
 the normalized JSON contract refuses fields it does not define.
 
-The proposed adapter behavior is to strip YAML keys that the contract does not define. The contract remains strict: its
-input is the adapter's normalized JSON, which contains only defined fields. An unknown key naming a label, approval or
-destination is stripped in the same way as any other unknown key. Whether the adapter should refuse unknown YAML keys
-instead remains an open question.
+The option this ADR records is the one the owner chose on 2026-12-01 in conversation: the adapter strips YAML keys that
+the contract does not define, and the contract stays strict. That choice is not in any committed spec, and it does not
+match the final Decisions item. The owner must choose between:
+
+1. Follow the final Decisions item: the schema allows unknown keys, so there is no stripping and no Principle X conflict.
+   This changes the v1 schema.
+2. Keep the owner's choice: the contract stays strict and the adapter strips unknown keys. This needs the Principle X
+   decision below.
+
+An unknown key naming a label, approval or destination is handled the same way under either option. Whether the adapter
+should refuse unknown YAML keys instead remains an open question.
 
 This raises a Principle X question. Principle X says:
 
