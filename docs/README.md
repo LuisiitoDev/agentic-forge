@@ -44,8 +44,7 @@ What the engine does today. Read these first.
 | The contract validator refuses keywords outside its JSON Schema subset; contract versions use major.minor with only `1.0` supported, and breaking changes get a new major schema | Proposed ([ADR-0039](decisions/0039-contract-validator-and-versioning.md)); needs owner acceptance |
 | Refuse `..` anywhere in a repository path in the orchestrator's rules (named difference from the Python) | Accepted ([ADR-0036](decisions/0036-traversal-refused-anywhere.md)) |
 | The adapter refuses an agent-result count that is not a plain integer (refusal R1) instead of reading it as 0 (named difference from the Python) | Accepted ([ADR-0043](decisions/0043-count-not-integer-refused.md)) for R1 |
-| The Infrastructure adapter strips unknown YAML keys before strict AgentResult contract validation | Proposed ([ADR-0044](decisions/0044-unknown-yaml-keys-stripped.md)) |
-| The adapter refuses ambiguous YAML: quoting, flow lists, duplicate keys, non-mapping `tasks` (R2 to R4) and nested keys, comments after a parent, CRLF and `#` in quotes (R5 to R8) | Proposed ([ADR-0045](decisions/0045-yaml-refusals-quoting-flow-lists-duplicate-keys-tasks-shape.md)) |
+| Cut-over to the layered .NET app one component per PR; the JSON result protocol comes first; ADR-0044 and ADR-0045 are dropped | Proposed ([ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md)); needs owner acceptance. Supersedes ADR-0044 and ADR-0045 |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
 | Approval = human with write access | Accepted ([ADR-0011](decisions/0011-approval-by-write-access.md)). Supersedes ADR-0008 (CODEOWNERS) |
@@ -85,6 +84,8 @@ Superseded, withdrawn or never adopted. Kept for the reasoning; each record says
 | GitHub Copilot is the engine for the first real run | Superseded by ADR-0022 and removed by ADR-0024 ([ADR-0017](decisions/0017-copilot-engine-for-phase-1.md)) |
 | The engine configuration chooses how the BA runs: Copilot or Claude Code, no automatic fallback | Superseded ([ADR-0020](decisions/0020-ba-engine-choice.md), [ADR-0024](decisions/0024-claude-code-only.md)) |
 | The BA runs on Claude by default, with one retry on Copilot when it fails without a result | Superseded by ADR-0024: there is no fallback ([ADR-0021](decisions/0021-claude-default-copilot-fallback.md)) |
+| The Infrastructure adapter strips unknown YAML keys before strict AgentResult contract validation | Superseded by [ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md) ([ADR-0044](decisions/0044-unknown-yaml-keys-stripped.md)) |
+| The adapter refuses ambiguous YAML: quoting, flow lists, duplicate keys, non-mapping `tasks` (R2 to R4) and nested keys, comments after a parent, CRLF and `#` in quotes (R5 to R8) | Superseded by [ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md) ([ADR-0045](decisions/0045-yaml-refusals-quoting-flow-lists-duplicate-keys-tasks-shape.md)) |
 
 ## Conventions
 
@@ -94,5 +95,5 @@ Superseded, withdrawn or never adopted. Kept for the reasoning; each record says
 - **Deleted references.** ADR-0035 to ADR-0045 cite a constitution ("Principle X") and specs ("SPEC-004", `specs/`).
   Commit 6918f19 deleted both; they remain in the history at 29f95e1 (`.specify/memory/constitution.md`, `specs/`).
   Read those citations as history. The live rules are the invariants in [AGENTS.md](../AGENTS.md) section 4 and the
-  rules in [layering](architecture/layering.md). ADR-0044 and ADR-0045 are Proposed on a "Principle X decision" that
-  now needs restating against those invariants before they can be accepted.
+  rules in [layering](architecture/layering.md). ADR-0044 and ADR-0045 depended on a "Principle X decision" and are superseded by
+  [ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md).

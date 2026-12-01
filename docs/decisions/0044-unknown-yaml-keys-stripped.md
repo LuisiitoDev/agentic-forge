@@ -1,6 +1,6 @@
 # ADR-0044: Unknown YAML keys are stripped by the adapter
 
-**Status:** Proposed (owner-chosen option 1, 2026-12-01). Needs owner decision on Principle X before acceptance.
+**Status:** Superseded by [ADR-0046](0046-cut-over-strategy-and-json-result-protocol.md) (the JSON result protocol replaces the YAML adapter hardening). Was: Proposed (owner-chosen option 1, 2026-12-01). Not implemented further.
 
 **Related:** SPEC-004 (decision D2),
 [AgentResult v1 schema](../../src/AgenticForge.Domain/Contracts/Schemas/agent-result.v1.schema.json),

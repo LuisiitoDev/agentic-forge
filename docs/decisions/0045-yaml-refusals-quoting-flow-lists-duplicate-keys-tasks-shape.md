@@ -1,6 +1,6 @@
 # ADR-0045: Refuse ambiguous YAML the Python reads silently (R2 to R8)
 
-**Status:** Proposed. Needs owner decision on Principle X before acceptance.
+**Status:** Superseded by [ADR-0046](0046-cut-over-strategy-and-json-result-protocol.md) (the JSON result protocol replaces the YAML adapter hardening). Was: Proposed. Refusals R2 to R8 are not implemented; R1 stays in ADR-0043.
 
 **Related:** SPEC-008 (R2 to R4),
 SPEC-004 (owner decisions D7 to D9),
