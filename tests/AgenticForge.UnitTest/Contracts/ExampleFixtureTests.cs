@@ -4,8 +4,8 @@ using Xunit;
 namespace AgenticForge.UnitTest;
 
 /// <summary>
-/// Every example under specs/004-contracts-v1/examples is run through its contract. The valid ones must pass, the
-/// invalid ones must fail. Golden-derived names and their source cases are listed in specs/004-contracts-v1/plan.md.
+/// Every example under tests/AgenticForge.UnitTest/Fixtures/examples is run through its contract. The valid ones must pass, the
+/// invalid ones must fail.
 /// </summary>
 public class ExampleFixtureTests
 {

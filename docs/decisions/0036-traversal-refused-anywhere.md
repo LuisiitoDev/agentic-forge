@@ -2,7 +2,7 @@
 
 **Status:** Accepted (owner, 2026-12-01). Named difference from the Python reference (D-001 in the migration spec).
 
-**Related:** [spec.md](../../specs/003-domain-rules/spec.md) (D-001, DR-021, DR-022, DR-023, Q-7),
+**Related:** spec.md (D-001, DR-021, DR-022, DR-023, Q-7),
 [ADR-0030](0030-the-approved-plan-is-the-scope.md) (the approved plan is the scope),
 [ADR-0035](0035-layered-dotnet-app.md) (layered .NET application).
 

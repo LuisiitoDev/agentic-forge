@@ -2,9 +2,9 @@
 
 **Status:** Proposed (owner-chosen option 1, 2026-12-01). Needs owner decision on Principle X before acceptance.
 
-**Related:** [SPEC-004](../../specs/004-contracts-v1/plan.md) (decision D2),
+**Related:** SPEC-004 (decision D2),
 [AgentResult v1 schema](../../src/AgenticForge.Domain/Contracts/Schemas/agent-result.v1.schema.json),
-[constitution Principle X](../../.specify/memory/constitution.md).
+constitution Principle X.
 
 ## Context
 

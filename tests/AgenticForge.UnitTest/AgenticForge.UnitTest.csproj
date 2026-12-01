@@ -15,7 +15,7 @@
     <ProjectReference Include="..\..\src\AgenticForge.Application\AgenticForge.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The examples under specs/004-contracts-v1 are the single source of the fixtures; the tests copy them (ADR-0037). -->
-    <Content Include="..\..\specs\004-contracts-v1\examples\**\*.json" Link="Examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Example payloads of the contracts; copied to the output directory (ADR-0037). -->
+    <Content Include="Fixtures\examples\**\*.json" Link="Examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

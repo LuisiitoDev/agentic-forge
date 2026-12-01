@@ -5,8 +5,7 @@ using System.Text;
 namespace AgenticForge.Domain.Contracts;
 
 /// <summary>
-/// The contracts of this version of the engine. The schemas are embedded resources under <c>Schemas/</c>; see
-/// <c>specs/004-contracts-v1</c> for the documentation and the examples.
+/// The contracts of this version of the engine. The schemas are embedded resources under <c>Schemas/</c>.
 /// </summary>
 public static class Contracts
 {
