@@ -112,21 +112,22 @@ flagged in the report.
 
 ## Field decisions (AgentResult v1)
 
-Required fields follow the agent specs' output templates ("use exactly this shape"). A field the template lists for every
-status is required in every status. Conditional rules come from the body-by-status rules.
+**Superseded by decision D1** (owner, 2026-12-01, [ADR-0042](../../docs/decisions/0042-agent-result-required-fields.md)): the
+required set is the envelope, `status`, and a planner's `paths` and `tasks.app`. The table below is the strict proposal that
+D1 replaced; the "Required" column shows the D1 position where it changed. Conditional rules come from the body-by-status rules.
 
 | Field | Roles | Required | Type and rule | Source |
 |---|---|---|---|---|
 | `schema`, `contractVersion`, `agent`, `status`, `body` | all | yes | consts; agent enum; status string narrowed per role; body string | all specs; `body` is the Markdown after the fence |
-| `type` | BA, Planner | yes | `feature` or `bug` | ba.md and planner.md templates |
-| `plan_dir` | Planner | yes | `^\.forge/requests/[0-9]+/$` | planner.md template; a claim the consumer checks against the issue |
+| `type` | BA, Planner | no (D1) | `feature` or `bug` when present | ba.md and planner.md templates |
+| `plan_dir` | Planner | no (D1) | `^\.forge/requests/[0-9]+/$` when present | planner.md template; a claim the consumer checks against the issue |
 | `tasks.app` | Planner | yes | integer >= 0 | planner.md template |
 | `tasks.infra` | Planner | no | integer >= 0 | **not in the spec template**: see D3 |
 | `paths` | Planner | yes | array of non-blank strings; **at least one when `ready-for-review`** | planner.md step 5 ("A plan without paths is not approved") |
-| `tasks_done`, `tasks_not_done` | Coder | yes | arrays of non-blank strings | coder.md template |
-| `build`, `tests` | Coder, Reviewer | yes | `passed`, `failed`, `not-run` | coder.md, reviewer.md templates |
-| `verdict` | Reviewer | yes | `pass`, `changes-requested`, `blocked` | reviewer.md template (same value as status) |
-| `blocking`, `advisory` | Reviewer | yes | integer >= 0 | reviewer.md template |
+| `tasks_done`, `tasks_not_done` | Coder | no (D1) | arrays of non-blank strings when present | coder.md template |
+| `build`, `tests` | Coder, Reviewer | no (D1) | `passed`, `failed`, `not-run` when present | coder.md, reviewer.md templates |
+| `verdict` | Reviewer | no (D1) | `pass`, `changes-requested`, `blocked` when present | reviewer.md template (same value as status) |
+| `blocking`, `advisory` | Reviewer | no (D1) | integer >= 0 when present | reviewer.md template |
 
 Status per role (narrowed by `if`/`then`): BA `complete | needs-clarification | blocked`; Planner
 `ready-for-review | needs-clarification | blocked`; Coder `ready-for-review | blocked`; Reviewer
@@ -163,7 +164,7 @@ adapter is written, because each changes which results the pipeline accepts.
 
 | # | Difference | Evidence | Contract v1 position | Owner decision needed |
 |---|---|---|---|---|
-| **D1** | **Required fields.** The Python reader treats an absent field as empty (`""`, `[]`, `0`), so a result without `blocking`, `build` or `type` is accepted today. The agent specs say "use exactly this shape". Principle X also says baseline results **MUST keep being accepted** until a versioned replacement is approved. | B-YAML-013, B-YAML-019; `as_count` returns 0 | Strict: the template fields are required in every status. This is the versioned replacement, so it needs approval. | **Yes, first.** Strict (this plan) or lenient (only fields a consumer reads are required: `status`, and for Planner `paths` and `tasks.app`). The adapter's behaviour follows from this choice. |
+| **D1** | **Required fields.** The Python reader treats an absent field as empty (`""`, `[]`, `0`), so a result without `blocking`, `build` or `type` is accepted today. The agent specs say "use exactly this shape". Principle X also says baseline results **MUST keep being accepted** until a versioned replacement is approved. | B-YAML-013, B-YAML-019; `as_count` returns 0 | Strict: the template fields are required in every status. This is the versioned replacement, so it needs approval. | **Decided 2026-12-01: lenient** (only fields a consumer reads are required: `status`, and for Planner `paths` and `tasks.app`), see [ADR-0042](../../docs/decisions/0042-agent-result-required-fields.md). The adapter's behaviour follows from this choice. |
 | **D2** | **Unknown keys.** The readers ignore unknown YAML keys; the contract refuses them. | `yaml_field` and `yaml_nested` look up named keys only | Refused (Principles I, II, X). | Confirm. The adapter will reject a result with an extra key that the Python accepts. |
 | **D3** | **`tasks.infra`.** The Planner template has no `infra` key and says infrastructure is not planned. The Python reader reads it, and the orchestrator refuses a plan with `infra > 0` (orchestrate.py 524-528 at `470a3f9`). The golden case uses `infra: 1`. | planner.md; orchestrate.py | Accepted as an optional count, so the golden case stays valid. The refusal is Application's decision. | Confirm the key stays in v1, or remove it and reject the golden case's shape. |
 | **D4** | **Cross-field rules in the specs that no reader enforces.** Coder `build` or `tests` not `passed` must mean `blocked`. Reviewer `pass` needs `blocking: 0` and passing build and tests. `verdict` equals `status`. The heading's status equals the YAML status (`deliver` checks only the heading's shape). | coder.md, reviewer.md; B-DLV-019; the orchestrator maps `reviewer/pass` without checking counts | Not encoded. The Python does not enforce them either, and encoding them would pick the spec over the reader. | Yes: enforce in the contract, in Application, or leave as advice. |
@@ -269,8 +270,7 @@ done yet.
 
 1. **D1, lenient required fields (parity).** Required in every status: `status`. For Planner also `paths` and `tasks.app`.
    Other template fields may be absent and are read as empty, as the Python reads them. This **supersedes** the strict
-   field decisions above for those fields. **Follow-up:** change the AgentResult schemas, fixtures and tests in
-   `src/AgenticForge.Domain/Contracts`, which still implement strict v1.
+   field decisions above for those fields. **Done:** the schema, tests and contract doc follow D1 (ME-24, ADR-0042).
 2. **D2, unknown keys (parity).** Unknown YAML keys are accepted and ignored, as the Python does. **Follow-up:** the
    schema must allow them, which changes the "Refused" position above.
 3. **D3, `tasks.infra` (parity).** It stays in v1 as an optional count. The refusal of infrastructure tasks stays in
