@@ -240,7 +240,7 @@ public class AgentResultTests
         Assert.Equal("agentic-forge/change-set/1", AgenticForge.Domain.Contracts.Contracts.ChangeSetV1.SchemaId);
     }
 
-    // D1 (specs/004-contracts-v1/plan.md): only the envelope, `status`, and a planner's `paths` and `tasks.app` are required.
+    // only the envelope, `status`, and a planner's `paths` and `tasks.app` are required.
 
     [Fact]
     public void A_ba_result_without_a_type_is_accepted()

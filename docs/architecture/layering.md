@@ -1,8 +1,8 @@
 # Layering of the .NET solution
 
-Status: skeleton ([specs/002-solution-skeleton](../../specs/002-solution-skeleton/spec.md)), amended by
+Status: skeleton (specs/002-solution-skeleton), amended by
 [ADR-0037](../decisions/0037-contracts-in-domain.md) (the contracts live in Domain). Governed by the
-[constitution](../../.specify/memory/constitution.md), Principles VIII to XIII. Every project and every third-party
+constitution, Principles VIII to XIII. Every project and every third-party
 package needs an entry here; rule AR-08 fails the build if a package has none.
 
 ## Projects

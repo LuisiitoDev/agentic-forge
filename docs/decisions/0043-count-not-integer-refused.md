@@ -1,10 +1,10 @@
 # ADR-0043: A count that is not a plain integer is refused, not read as 0
 
-**Status:** Accepted for refusal R1 of [SPEC-008](../../specs/008-yaml-adapter-refusals/spec.md) (owner decision, 2026-12-01).
+**Status:** Accepted for refusal R1 of SPEC-008 (owner decision, 2026-12-01).
 The owner resolved the Principle X question as a versioned change (see Consequences). R2 to R4 of SPEC-008 are not decided
 here and are added to this ADR before their implementation. Nothing here has run on GitHub.
 
-**Related:** [SPEC-008](../../specs/008-yaml-adapter-refusals/spec.md) (refusal R1, owner decision D6),
+**Related:** SPEC-008 (refusal R1, owner decision D6),
 [ADR-0042](0042-agent-result-required-fields.md) (the contract's required fields),
 [ADR-0036](0036-traversal-refused-anywhere.md) (the same form of named deviation from the Python),
 constitution Principles IV, X and XII.

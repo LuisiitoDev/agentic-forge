@@ -12,8 +12,8 @@ two single-file C# apps, `.github/forge/intake.cs` and `.github/forge/orchestrat
 `gh` calls, labels, comments and exit codes as the Python they replace. That is a line-for-line translation. It keeps
 the Python's shape and therefore its coupling: each file holds the routing rules, the `gh` process calls, the YAML
 reader and the entry point in one compilation unit. Nothing can then state or check the Dependency Rule of
-[Principle VIII](../../.specify/memory/constitution.md), and there is no port or contract boundary for
-[Principle X](../../.specify/memory/constitution.md) to apply to. The tests reach the pure functions through a
+Principle VIII, and there is no port or contract boundary for
+Principle X to apply to. The tests reach the pure functions through a
 test-only compile define (`FORGE_TEST`) and drive each script as a process against a fake `gh`.
 
 The constitution (version 1.1.0, amended 2026-11-30) sets the target instead: a layered .NET 10 application with

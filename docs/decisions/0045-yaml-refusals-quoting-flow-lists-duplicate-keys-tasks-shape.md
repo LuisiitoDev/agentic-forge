@@ -2,10 +2,10 @@
 
 **Status:** Proposed. Needs owner decision on Principle X before acceptance.
 
-**Related:** [SPEC-008](../../specs/008-yaml-adapter-refusals/spec.md) (R2 to R4),
-[SPEC-004](../../specs/004-contracts-v1/plan.md) (owner decisions D7 to D9),
+**Related:** SPEC-008 (R2 to R4),
+SPEC-004 (owner decisions D7 to D9),
 [ADR-0043](0043-count-not-integer-refused.md) (R1; not repeated here),
-[constitution Principle X](../../.specify/memory/constitution.md).
+constitution Principle X.
 
 ## Context
 

@@ -2,10 +2,10 @@
 
 **Status:** Accepted (owner decision, 2026-12-01). Supersedes the placement of `AgenticForge.Contracts` as a separate
 project in [ADR-0035](0035-layered-dotnet-app.md), decision 1. Amends Principles VIII and X of the
-[constitution](../../.specify/memory/constitution.md) (version 2.0.0). Nothing here has run on GitHub.
+constitution (version 2.0.0). Nothing here has run on GitHub.
 
 **Related:** [layering](../architecture/layering.md), [ADR-0036](0036-traversal-refused-anywhere.md),
-[SPEC-004](../../specs/004-contracts-v1/plan.md) (contracts v1).
+SPEC-004 (contracts v1).
 
 ## Context
 

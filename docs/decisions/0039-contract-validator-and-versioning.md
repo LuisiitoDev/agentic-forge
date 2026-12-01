@@ -2,7 +2,7 @@
 
 **Status:** Proposed (owner acceptance needed).
 
-**Related:** [ADR-0037](0037-contracts-in-domain.md), [SPEC-004 plan, Decision (b)](../../specs/004-contracts-v1/plan.md#decision-b-how-schemas-are-validated), [SPEC-004 plan, Decision (c)](../../specs/004-contracts-v1/plan.md#decision-c-versioning), [SchemaSubset.cs](../../src/AgenticForge.Domain/Contracts/SchemaSubset.cs), [AgentResult v1 schema](../../src/AgenticForge.Domain/Contracts/Schemas/agent-result.v1.schema.json).
+**Related:** [ADR-0037](0037-contracts-in-domain.md), SPEC-004 plan, Decision (b), SPEC-004 plan, Decision (c), [SchemaSubset.cs](../../src/AgenticForge.Domain/Contracts/SchemaSubset.cs), [AgentResult v1 schema](../../src/AgenticForge.Domain/Contracts/Schemas/agent-result.v1.schema.json).
 
 ## Context
 

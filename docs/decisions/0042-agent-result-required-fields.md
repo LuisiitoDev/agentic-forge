@@ -1,9 +1,9 @@
 # ADR-0042: AgentResult v1 requires only the fields the decision names
 
 **Status:** Accepted (owner decision D1, 2026-12-01). Changes the strict field set proposed in
-[SPEC-004](../../specs/004-contracts-v1/plan.md). Tracked as ME-24. Nothing here has run on GitHub.
+SPEC-004. Tracked as ME-24. Nothing here has run on GitHub.
 
-**Related:** [SPEC-004 plan](../../specs/004-contracts-v1/plan.md) (decisions D1 to D4),
+**Related:** SPEC-004 plan (decisions D1 to D4),
 [ADR-0037](0037-contracts-in-domain.md) (contracts in Domain), constitution Principle X.
 
 ## Context

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace AgenticForge.UnitTest;
 
-/// <summary>Reads the example payloads copied from specs/004-contracts-v1/examples. No network, no clock.</summary>
+/// <summary>Reads the example payloads copied from tests/AgenticForge.UnitTest/Fixtures/examples. No network, no clock.</summary>
 internal static class Fixtures
 {
     internal static string Read(string contract, string set, string file) =>
