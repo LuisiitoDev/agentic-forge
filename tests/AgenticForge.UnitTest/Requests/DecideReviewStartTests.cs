@@ -24,6 +24,7 @@ public class DecideReviewStartTests
 
     private readonly FakeGitHubReader _github = new();
     private readonly FakeResultReader _reader = new();
+    private readonly FakePlanBranchHistory _history = new();
 
     public DecideReviewStartTests()
     {
@@ -38,7 +39,7 @@ public class DecideReviewStartTests
     private static string Commit(string sha) => $"Plan commit: {sha}";
 
     private async Task<ReviewStartOutcome> Decide(string? sensitive = null) =>
-        await new DecideReviewStart(_github, _reader, new SensitivePaths(sensitive), Bot)
+        await new DecideReviewStart(_github, _reader, _history, new SensitivePaths(sensitive), Bot)
             .ExecuteAsync(Request, CancellationToken.None);
 
     private static void AssertBlocked(ReviewStartOutcome outcome, Reason reason)
@@ -244,15 +245,61 @@ public class DecideReviewStartTests
     }
 
     [Fact]
-    public async Task AMovedPlanHeadRefusesTheReview()
+    public async Task AHeadEqualToThePlanCommitNeverReadsTheHistory()
+    {
+        _github.Comments[PlanPr] = [Planner("10:00", commitLine: Commit(Head))];
+
+        Assert.True((await Decide()).IsAllowed);
+        Assert.Empty(_history.Queries);
+    }
+
+    [Fact]
+    public async Task ADescendantThroughEngineCommitsOnlyIsAllowed()
     {
         _github.Comments[PlanPr] = [Planner("10:00", commitLine: Commit(OtherHead))];
+        _history.Relation = new PlanBranchRelation(true, true);
+
+        var outcome = await Decide();
+
+        Assert.True(outcome.IsAllowed);
+        Assert.Equal([("o/r", OtherHead, Head)], _history.Queries);
+    }
+
+    [Fact]
+    public async Task ACommitByAnotherIdentityAfterThePlanCommitRefusesTheReview()
+    {
+        _github.Comments[PlanPr] = [Planner("10:00", commitLine: Commit(OtherHead))];
+        _history.Relation = new PlanBranchRelation(true, false);
 
         var outcome = await Decide();
 
         Assert.False(outcome.IsAllowed);
-        Assert.Equal(PlanBindingRefusal.PlanCommitMismatch, outcome.Binding);
+        Assert.Equal(PlanBindingRefusal.CommitsByOthers, outcome.Binding);
         Assert.Null(outcome.Next);
+    }
+
+    [Fact]
+    public async Task APlanCommitThatIsNotAnAncestorRefusesTheReview()
+    {
+        _github.Comments[PlanPr] = [Planner("10:00", commitLine: Commit(OtherHead))];
+        _history.Relation = new PlanBranchRelation(false, true);
+
+        var outcome = await Decide();
+
+        Assert.False(outcome.IsAllowed);
+        Assert.Equal(PlanBindingRefusal.NotDescendant, outcome.Binding);
+    }
+
+    [Fact]
+    public async Task UnreadableHistoryRefusesTheReview()
+    {
+        _github.Comments[PlanPr] = [Planner("10:00", commitLine: Commit(OtherHead))];
+        _history.Relation = null;
+
+        var outcome = await Decide();
+
+        Assert.False(outcome.IsAllowed);
+        Assert.Equal(PlanBindingRefusal.HistoryUnreadable, outcome.Binding);
     }
 
     [Fact]
@@ -261,6 +308,7 @@ public class DecideReviewStartTests
         _github.Comments[PlanPr] = [Planner("10:00", commitLine: "Plan commit: abc")];
 
         Assert.Equal(PlanBindingRefusal.PlanCommitMalformed, (await Decide()).Binding);
+        Assert.Empty(_history.Queries);
     }
 
     [Fact]
@@ -269,6 +317,7 @@ public class DecideReviewStartTests
         _github.Comments[PlanPr] = [Planner("10:00"), Planner("11:00", "mallory", Commit(OtherHead))];
 
         Assert.True((await Decide()).IsAllowed);
+        Assert.Empty(_history.Queries);
     }
 
     [Fact]
@@ -276,8 +325,19 @@ public class DecideReviewStartTests
     {
         _github.Comments[PlanPr] = [Planner("10:00", commitLine: Commit(OtherHead))];
         _github.ChangedFiles = ["docs/x.md"];
+        _history.Relation = new PlanBranchRelation(false, false);
 
         AssertBlocked(await Decide(), Reason.OutOfScope);
+        Assert.Empty(_history.Queries);
+    }
+
+    [Fact]
+    public async Task ANoClaimPlanPostedBeforeTheLineIsReadAsBeforeAndNeverReadsTheHistory()
+    {
+        _history.Relation = null;
+
+        Assert.True((await Decide()).IsAllowed);
+        Assert.Empty(_history.Queries);
     }
 
     // ---- idempotence and read-only
