@@ -37,7 +37,7 @@ app yet.
 
 | Component (ADR-0046 order) | State in the code |
 |---|---|
-| JSON result protocol | Contracts, the JSON result reader and the canonical result comment exist in C# with parity tests. The agent specs and `deliver.py` are not changed to emit and validate JSON ([ADR-0047](decisions/0047-json-result-protocol.md), Proposed) |
+| JSON result protocol | Contracts, the JSON result reader and the canonical result comment exist in C# with parity tests. `deliver.py` handles a JSON fence when one is present (`has_json_fence`), but the agent specs and runtime context do not yet tell the agents to emit it ([ADR-0047](decisions/0047-json-result-protocol.md), Proposed) |
 | Application ports and the first use cases | Done in code: seven ports and the use cases listed in [layering](architecture/layering.md#what-exists-today), including the Reviewer's descent binding ([ADR-0048](decisions/0048-reviewer-binds-to-plan-commit-by-descent.md), Proposed) |
 | `gh` adapter and Cli `orchestrate` | `gh` adapters exist; the Cli has no `orchestrate` command |
 | Orchestrator workflow cut-over | Not started; `orchestrate.cs` still runs |
