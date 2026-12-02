@@ -4,6 +4,7 @@ Unit tests of result_block.py (injection and ambiguous-YAML corpus) and of deliv
 import glob
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -165,6 +166,11 @@ class SafeValues(unittest.TestCase):
         self.assertIn("\\u00fc", out.split("```json\n", 1)[1].split("\n```", 1)[0])
 
 
+def without_plan_commit(posted):
+    """The engine adds `Plan commit: <sha>` under a published Planner heading (ADR-0047 decision 7); the rest is as written."""
+    return re.sub(r"\nPlan commit: [0-9a-f]{40}(?=\n)", "", posted, count=1)
+
+
 class Delivery(td.DeliverCase):
     def post(self, text):
         self.mkpatch(lambda w: td.write(f"{w}/.forge/requests/7/plan.md", "plan\n"))
@@ -175,7 +181,7 @@ class Delivery(td.DeliverCase):
         r = self.post(comment(body="Body @someone <!-- hidden -->visible"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         posted = self.comment()
-        self.assertTrue(posted.startswith("## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\n"))
+        self.assertTrue(without_plan_commit(posted).startswith("## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\n"))
         self.assertEqual(agent_yaml.yaml_list(agent_yaml.yaml_block(posted), "paths"), ["src/a.cs", "docs/plan"])
         self.assertNotIn("hidden", posted)
         self.assertNotIn("@someone", posted)                        # mentions are broken in the body only
@@ -212,7 +218,7 @@ class Delivery(td.DeliverCase):
         raw = "## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\npaths:\n  - src/a,b\n```\n\nBody\n"
         r = self.post(raw)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(self.comment(), raw)
+        self.assertEqual(without_plan_commit(self.comment()), raw)
         self.assertEqual(self.show("forge/issue-7", ".forge/requests/7/plan.md"), "plan\n")
 
     def test_a_legacy_result_whose_body_shows_a_json_example_passes_through(self):
@@ -220,7 +226,7 @@ class Delivery(td.DeliverCase):
                "Example payload:\n\n```json\n{\"a\": 1}\n```\n")
         r = self.post(raw)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(self.comment(), raw)
+        self.assertEqual(without_plan_commit(self.comment()), raw)
         self.assertEqual(self.show("forge/issue-7", ".forge/requests/7/plan.md"), "plan\n")
 
 
