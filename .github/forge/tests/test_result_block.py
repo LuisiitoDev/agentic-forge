@@ -172,7 +172,7 @@ class Delivery(td.DeliverCase):
         return self.deliver("planner")
 
     def test_a_valid_block_is_posted_rebuilt_and_the_changes_are_published(self):
-        r = self.post(comment(pre="```yaml\nstatus: blocked\n```\n", body="Body @someone <!-- hidden -->visible"))
+        r = self.post(comment(body="Body @someone <!-- hidden -->visible"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         posted = self.comment()
         self.assertTrue(posted.startswith("## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\n"))
@@ -214,6 +214,31 @@ class Delivery(td.DeliverCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.comment(), raw)
         self.assertEqual(self.show("forge/issue-7", ".forge/requests/7/plan.md"), "plan\n")
+
+    def test_a_legacy_result_whose_body_shows_a_json_example_passes_through(self):
+        raw = ("## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\npaths:\n  - src/a.cs\n```\n\n"
+               "Example payload:\n\n```json\n{\"a\": 1}\n```\n")
+        r = self.post(raw)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.comment(), raw)
+        self.assertEqual(self.show("forge/issue-7", ".forge/requests/7/plan.md"), "plan\n")
+
+
+class Trigger(unittest.TestCase):
+    """Which results enter the JSON protocol: those whose first fence after the heading is labelled json."""
+
+    def test_the_first_fence_decides(self):
+        self.assertTrue(rb.has_json_fence(comment()))
+        self.assertTrue(rb.has_json_fence("## BA result: complete\n\nprose\n\n```JSON\n{}\n```\n"))
+        self.assertFalse(rb.has_json_fence("## BA result: complete\n\n```yaml\nstatus: complete\n```\n```json\n{}\n```\n"))
+        self.assertFalse(rb.has_json_fence("## BA result: complete\n\n```\n```json\n```\n"))
+        self.assertFalse(rb.has_json_fence("## BA result: complete\n\nno fence at all\n"))
+        self.assertFalse(rb.has_json_fence("## BA result: complete\n\n```jsonc\n{}\n```\n"))
+
+    def test_an_unclosed_json_block_still_enters_the_protocol_and_is_refused(self):
+        text = "## Planner result: ready-for-review\n\n```json\n{\"status\": \"ready-for-review\"}\n"
+        self.assertTrue(rb.has_json_fence(text))
+        refused(self, text)
 
 
 if __name__ == "__main__":

@@ -65,12 +65,16 @@ def _fences(lines):
 
 
 def has_json_fence(text):
-    """True when the result carries a fence labelled json (the new protocol). A malformed result counts as having
-    one, so it is refused by canonical_comment rather than passed through."""
-    try:
-        return any(info == "json" for info, _, _ in _fences(text.split("\n")))
-    except ResultRejected:
-        return True
+    """True when the result is in the JSON protocol: the first code fence after the heading is labelled json (the
+    agent specs put the block there). A result whose first fence is anything else is a legacy YAML result and passes
+    through as before, even if its body later shows a json example; it is read, as it always was, by the YAML readers
+    (guard, validation and the approval policy are unchanged for it). An unclosed or malformed json block still counts
+    as the protocol, so it is refused by canonical_comment rather than passed through."""
+    for line in text.split("\n")[1:]:
+        m = _FENCE_OPEN.match(line)
+        if m:
+            return m.group(2).strip().lower() == "json"
+    return False
 
 
 def _unsafe_value(value):

@@ -7,7 +7,7 @@ dropped), an unsupported `contractVersion` is refused before the schema is consu
 and the error codes and JSON Pointer locations are the Domain's. A valid payload is a claim about shape, not
 permission to do anything (AGENTS.md invariant 3).
 
-Python, standard library only. Not used by the running pipeline yet: deliver.py adopts it in the next step.
+Python, standard library only. Used by result_block.py, which deliver.py calls for a result in the JSON protocol (ADR-0047).
 """
 import json
 import os
