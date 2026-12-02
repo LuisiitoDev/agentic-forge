@@ -1,8 +1,8 @@
 namespace AgenticForge.Domain.Workflow;
 
 /// <summary>
-/// One ordered decision. Application performs: remove `ready-for-dev` if <see cref="RemoveReadyForDev"/>, apply
-/// <see cref="State"/>, ensure labels if <see cref="EnsureLabels"/>, post the questions if
+/// One ordered decision. Application performs: ensure labels if <see cref="EnsureLabels"/>, remove `ready-for-dev` if
+/// <see cref="RemoveReadyForDev"/>, apply <see cref="State"/>, post the questions if
 /// <see cref="PostClarificationQuestions"/>, then dispatch, run the review gate, or stop.
 /// </summary>
 public sealed record Transition
