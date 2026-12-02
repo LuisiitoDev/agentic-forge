@@ -19,6 +19,42 @@ package needs an entry here; rule AR-08 fails the build if a package has none.
 
 Deferred (no responsibility yet): domain events, behaviors/pipeline, dependency-injection container.
 
+## What exists today
+
+Facts from `src/` and `tests/` at the head of `main`. **Nothing in the layered app has run on GitHub.** No workflow
+calls it; the workflows still run `orchestrate.cs` and `intake.cs`
+([ADR-0046](../decisions/0046-cut-over-strategy-and-json-result-protocol.md) is the cut-over plan, still Proposed).
+
+- **Domain** (no I/O). Rules in folders: `Workflow` (stages, labels, transitions, human-event gate, result trust,
+  retry), `Approval` (approval policy as a list of rules: plan status, plan pull request, self-approval, sensitive
+  paths, declared paths, infrastructure tasks, task count), `Paths` (path scope, sensitive paths, review gate),
+  `Changes` (`ChangeValidator`, the port of `validate_changes.py`), `Guard` (secret scanner, invisible text, risky
+  files, result neutralizer), `Results` (result fences, the YAML facts reader, the `Plan commit:` line, the canonical
+  layout) and `Intake` (the intake rules and decision, the port of `intake.py`). The contracts are in `Contracts/`
+  (AgentResult and ChangeSet v1 schemas and the validator, [ADR-0037](../decisions/0037-contracts-in-domain.md)).
+- **Application**. Ports in `Ports/`: `IGitHubReader`, `IGitHubWriter`, `IIssueEvents`, `IWorkflowRuns`,
+  `IAgentDispatcher`, `IAgentResultReader`, `IPlanBranchHistory`. Use cases: in `Requests/`, `ConfirmLabelSender`,
+  `DecideHumanEvent`, `DecideApproval`, `DecideAfterAgentRun`, `DecideReviewStart`, `DetermineNextStep` and
+  `ApplyTransition` (the first use case that writes); in `Intake/`, `DecideIntake`.
+- **Infrastructure**. `AgentResults/`: the JSON result reader (the adapter of `IAgentResultReader`), the YAML readers
+  kept as the transition adapter ([ADR-0046](../decisions/0046-cut-over-strategy-and-json-result-protocol.md)
+  decision 5) and the canonical result comment writer. `GitHub/`: adapters over the `gh` CLI behind an `IGhRunner`
+  (`GhGitHubReader`, `GhGitHubWriter`, `GhIssueEvents`, `GhWorkflowRuns`, `GhAgentDispatcher`, `GhProcessRunner`).
+- **Cli**. `agentic-forge --version` and `agentic-forge intake decide` (reads its input from environment variables
+  and prints the intake's one-line decision). There is no `orchestrate` command yet; `ApplyTransition` is exercised
+  by unit tests only.
+- **Tests**. `dotnet test AgenticForge.slnx` passes in Debug and Release (checked on 2026-12-01: 804 unit, 408
+  integration, 15 architecture tests). Parity corpora compare the C# results with the Python originals.
+- **Dependency rules as they are.** The reference matrix and AR-01 to AR-08 below are enforced by
+  `AgenticForge.ArchitectureTest` and hold today. Application does not use the contracts namespace; Infrastructure
+  maps contracts to application models; the Cli holds no business rule.
+
+Still open before any cut-over: the runner decision (a prebuilt `linux-x64` binary or `dotnet run` of the project,
+ADR-0046 decision 7, **To verify**), a sandbox run on GitHub, and owner acceptance of
+[ADR-0046](../decisions/0046-cut-over-strategy-and-json-result-protocol.md),
+[ADR-0047](../decisions/0047-json-result-protocol.md) and
+[ADR-0048](../decisions/0048-reviewer-binds-to-plan-commit-by-descent.md), all Proposed.
+
 ## Reference matrix (row references column)
 
 | | Domain | Application | Infrastructure | Cli |
