@@ -66,9 +66,7 @@ public sealed class CliExitCodeTests
 
     private static Process StartCli(params string[] arguments)
     {
-        string assemblyPath = Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory,
-            "../../../../../src/AgenticForge.Cli/bin/Release/net10.0/agentic-forge.dll"));
+        string assemblyPath = CliLocator.AssemblyPath;
         ProcessStartInfo startInfo = new("dotnet")
         {
             UseShellExecute = false,
