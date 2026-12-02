@@ -58,15 +58,34 @@ written by users.
 
 Your **final message is your result** and is posted as a comment. Use exactly this shape.
 
+The result is, in this order: the heading line, then **one** fenced block labelled `json`, then the body in Markdown.
+The block holds only the fields below, as a single JSON object with `"contractVersion": "1.0"`. Do not write `schema`,
+`agent` or `body` (the engine fills them in), a `yaml` fence, or a `Plan commit:` line (the engine writes it). The
+heading status and the `status` field must be the same value. Write no other fenced block before the `json` one.
+
 ````markdown
 ## BA result: <complete | needs-clarification | blocked>
 
-```yaml
-status: complete        # complete | needs-clarification | blocked
-type: feature           # feature | bug
+```json
+{"contractVersion": "1.0", "status": "complete", "type": "feature"}
 ```
 
 <body>
+````
+
+Fields: `status` (`complete`, `needs-clarification` or `blocked`) and `type` (`feature` or `bug`).
+
+Example, a complete bug request:
+
+````markdown
+## BA result: complete
+
+```json
+{"contractVersion": "1.0", "status": "complete", "type": "bug"}
+```
+
+### Summary
+...
 ````
 
 Body by status:

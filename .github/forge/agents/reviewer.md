@@ -57,19 +57,37 @@ workflow identifies as authored by the engine.
 
 Your **final message is your result**. Use exactly this shape.
 
+The result is, in this order: the heading line, then **one** fenced block labelled `json`, then the body in Markdown.
+The block holds only the fields below, as a single JSON object with `"contractVersion": "1.0"`. Do not write `schema`,
+`agent` or `body` (the engine fills them in), a `yaml` fence, or a `Plan commit:` line (the engine writes it). The
+heading status and the `status` field must be the same value. Write no other fenced block before the `json` one.
+
 ````markdown
 ## Reviewer result: <pass | changes-requested | blocked>
 
-```yaml
-status: pass               # pass | changes-requested | blocked
-verdict: pass              # same value as status
-build: passed              # passed | failed | not-run (as you verified)
-tests: passed              # passed | failed | not-run (as you verified)
-blocking: 0
-advisory: 0
+```json
+{"contractVersion": "1.0", "status": "pass", "verdict": "pass", "build": "passed", "tests": "passed",
+ "blocking": 0, "advisory": 0}
 ```
 
 <body>
+````
+
+Fields: `status` (`pass`, `changes-requested` or `blocked`), `verdict` (the same value as `status`), `build` and `tests`
+(`passed`, `failed` or `not-run`, as you verified), `blocking` and `advisory` (counts of findings, whole numbers).
+
+Example:
+
+````markdown
+## Reviewer result: pass
+
+```json
+{"contractVersion": "1.0", "status": "pass", "verdict": "pass", "build": "passed", "tests": "passed",
+ "blocking": 0, "advisory": 2}
+```
+
+### Findings
+...
 ````
 
 Body: `### Summary`; `### Acceptance criteria` (each one: met, not met, or unverified, with evidence);
