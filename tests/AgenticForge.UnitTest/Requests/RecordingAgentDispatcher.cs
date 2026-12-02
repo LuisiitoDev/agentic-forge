@@ -15,7 +15,7 @@ internal sealed class RecordingAgentDispatcher(List<string> log) : IAgentDispatc
     public List<AgentDispatch> Dispatches { get; } = [];
 
     public AgentRunOutcome Outcome { get; set; } =
-        new(AgentRunStatus.Completed, "success", new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero));
+        new(AgentRunStatus.Completed, "success", new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero), 5);
 
     public bool Throws { get; set; }
 
