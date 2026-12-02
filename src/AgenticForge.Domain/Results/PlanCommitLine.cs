@@ -16,10 +16,23 @@ public static class PlanCommitLine
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
         TimeSpan.FromSeconds(1));
 
-    /// <summary>True when any line of the text, split as Python's <c>splitlines()</c> does, starts like the engine's line.</summary>
+    /// <summary>
+    /// True when any line of the text starts like the engine's line, under either cut: the text split on <c>\n</c> only
+    /// (what the other readers see) and the text split as Python's <c>splitlines()</c> does (every separator). Like
+    /// deliver.py after ME-72, the stricter of the two wins, so no separator can hide the line; a false positive only
+    /// makes delivery fail closed.
+    /// </summary>
     public static bool IsPresentIn(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
+        foreach (string line in text.Split('\n'))
+        {
+            if (Line.IsMatch(line))
+            {
+                return true;
+            }
+        }
+
         foreach (string line in PythonText.SplitLines(text))
         {
             if (Line.IsMatch(line))
