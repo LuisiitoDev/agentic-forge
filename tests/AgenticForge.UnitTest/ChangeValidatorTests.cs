@@ -147,12 +147,26 @@ public class ChangeValidatorTests
         Assert.Empty(Coder(["src/a.cs"], "src", Patch($"-{AnthropicKey}", $" {AnthropicKey}")));
     }
 
-    [Fact]
-    public void Python_splitlines_quirk_hides_what_follows_a_form_feed_or_line_separator()
+    [Theory]
+    [InlineData("\f")]
+    [InlineData("\v")]
+    [InlineData("\r")]
+    [InlineData("\x1c")]
+    [InlineData("\x1d")]
+    [InlineData("\x1e")]
+    [InlineData("\x85")]
+    [InlineData("\u2028")]
+    [InlineData("\u2029")]
+    public void A_secret_or_invisible_character_after_a_python_line_separator_is_still_found(string separator)
     {
-        // Ported faithfully: the text after \f, \u2028 and the like starts a new line that does not begin with "+".
-        Assert.Empty(Coder(["src/a.cs"], "src", Encoding.UTF8.GetBytes($"+x\f{AnthropicKey}\n")));
-        Assert.Empty(Coder(["src/a.cs"], "src", Encoding.UTF8.GetBytes($"+x\u2028{AnthropicKey}\n")));
+        // ME-60: only "\n" ends a line of the patch, so the text after the separator stays in the added line.
+        Assert.Equal(
+            ["the change adds what looks like an Anthropic key or token"],
+            Coder(["src/a.cs"], "src", Encoding.UTF8.GetBytes($"+x{separator}{AnthropicKey}\n")));
+        Assert.Equal(
+            ["the change adds invisible or bidirectional control characters"],
+            Coder(["src/a.cs"], "src", Encoding.UTF8.GetBytes($"+x{separator}a\u200bb\n")));
+        Assert.Equal($"x{separator}y", PatchText.AddedLines($"+x{separator}y\n"));
         Assert.NotEmpty(Coder(["src/a.cs"], "src", Encoding.UTF8.GetBytes($"+x\n+{AnthropicKey}\n")));
     }
 

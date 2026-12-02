@@ -15,13 +15,14 @@ public static class PatchText
 
     /// <summary>
     /// The lines a patch adds, the only text the agent wrote: lines starting with `+` but not `+++`, without that `+`,
-    /// joined by "\n". Lines are split as Python's `splitlines()` does, so a line added with content starting `++` is
-    /// taken for a header and is not returned.
+    /// joined by "\n". The patch is split on "\n" only, as git does, so form feed, vertical tab, lone CR, NEL and the
+    /// Unicode line and paragraph separators stay inside the added line and are scanned with it (ME-60). A line added with
+    /// content starting `++` is taken for a header and is not returned.
     /// </summary>
     public static string AddedLines(string patchText) =>
         string.Join(
             "\n",
-            PythonText.SplitLines(patchText)
+            patchText.Split('\n')
                 .Where(l => l.StartsWith('+') && !l.StartsWith("+++", StringComparison.Ordinal))
                 .Select(l => l[1..]));
 
