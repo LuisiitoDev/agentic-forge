@@ -141,7 +141,7 @@ public class AgentResultTests
     [Fact]
     public void A_result_that_names_labels_is_refused_as_an_unexpected_field()
     {
-        // Principle II: an agent reports a status and never names a label.
+        // An agent reports a status and never names a label.
         string json = "{" + Head + ",\"agent\":\"ba\",\"status\":\"complete\",\"body\":\"x\",\"type\":\"feature\",\"labels\":[\"ready-for-dev\"]}";
         ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(json);
         Assert.True(Fixtures.HasError(result, "/labels", "additionalProperties"), Fixtures.Describe(result));
@@ -150,7 +150,7 @@ public class AgentResultTests
     [Fact]
     public void A_result_that_claims_approval_is_refused_as_an_unexpected_field()
     {
-        // Principle I: a Reviewer verdict is advice; an approved flag in the payload is not a fact.
+        // A Reviewer verdict is advice; an approved flag in the payload is not a fact.
         string json = "{" + Head + ",\"agent\":\"reviewer\",\"status\":\"pass\",\"body\":\"x\",\"verdict\":\"pass\","
             + "\"build\":\"passed\",\"tests\":\"passed\",\"blocking\":0,\"advisory\":0,\"approved\":true}";
         ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(json);
@@ -160,7 +160,7 @@ public class AgentResultTests
     [Fact]
     public void A_result_that_chooses_a_destination_is_refused_as_an_unexpected_field()
     {
-        // Principle II: target and issue come from dispatch inputs, never from an agent.
+        // Target and issue come from dispatch inputs, never from an agent.
         string json = "{" + Head + ",\"agent\":\"ba\",\"status\":\"complete\",\"body\":\"x\",\"type\":\"feature\",\"target\":\"owner/repo\"}";
         ContractValidation result = AgenticForge.Domain.Contracts.Contracts.AgentResultV1.Validate(json);
         Assert.True(Fixtures.HasError(result, "/target", "additionalProperties"), Fixtures.Describe(result));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the intake (intake.py at 470a3f9), SPEC-005, register rows B-INTK-*.
+"""Characterisation of the intake (intake.py at 470a3f9), register rows B-INTK-*.
 
 `decide` and `send` are called from the reference module; `main` runs as a process over the fake gh, which records
 the dispatch in dispatch_event.json. The target's workflow text (WF-INTK) is in test_char_workflows.py.

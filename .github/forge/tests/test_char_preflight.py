@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the pre-flight check (preflight.py at 470a3f9), SPEC-005, register rows B-PRE-*.
+"""Characterisation of the pre-flight check (preflight.py at 470a3f9), register rows B-PRE-*.
 
 Each test runs preflight.py as a process over the fake gh. `healthy()` sets a target whose every check passes, and each
 test changes one thing. The workflow forge-preflight.yml is read from the reference (B-PRE-033, B-PRE-036).

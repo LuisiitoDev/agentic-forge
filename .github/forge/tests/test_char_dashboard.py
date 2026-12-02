@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the status page data (dashboard/build_status.py and forge-dashboard.yml at 470a3f9), SPEC-005,
-register rows B-DASH-*.
+"""Characterisation of the status page data (dashboard/build_status.py and forge-dashboard.yml at 470a3f9), register rows B-DASH-*.
 
 The functions are called from the reference module. The `gh run list` call is answered by a canned gh (the harness's
 fake has no route for it); the process tests check the exact command line the script sends.

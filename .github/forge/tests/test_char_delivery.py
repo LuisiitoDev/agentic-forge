@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Characterisation of the delivery job, the change validator and the guard (claude/deliver.py, validate_changes.py,
-guard.py at 470a3f9), SPEC-005, register rows B-DLV-*, B-VAL-* and B-GRD-*.
+guard.py at 470a3f9), register rows B-DLV-*, B-VAL-* and B-GRD-*.
 
 The functions are called from the reference modules; `deliver.py` is also run as a process (its exit code and what it
 posts) with a canned gh that answers the `gh issue comment` call.

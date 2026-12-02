@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Characterisation of the agents' scripts and prompts (claude/fetch_request.py, choose_model.py, build_prompt.py and
-the agent specs at 470a3f9), SPEC-005, register rows B-AGT-*.
+the agent specs at 470a3f9), register rows B-AGT-*.
 
 The prompt rows assert the reference's own text: the assembled prompt is read from the reference's agent specs and
 runtime context. fetch_request.py runs as a process over a canned gh.

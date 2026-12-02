@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Support for the characterisation tests of SPEC-005 (specs/005-characterisation-tests).
+"""Support for the characterisation tests.
 
-The characterisation tests pin what the Python engine does at commit 470a3f9, the behavioural source of truth
-(Principle XII). The working tree differs from that commit (uncommitted edits, and the C# apps), so these tests do
+The characterisation tests pin what the Python engine does at commit 470a3f9, the behavioural source of truth.
+The working tree differs from that commit (uncommitted edits, and the C# apps), so these tests do
 not run the working-tree scripts: `reference_root()` extracts `.github/forge` and `.github/workflows` of 470a3f9 with
 `git archive` into a temporary directory, once per run. Scripts run from there; workflow text is read from there.
 

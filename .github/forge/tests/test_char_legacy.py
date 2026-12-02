@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the legacy and cross-cutting items at 470a3f9 (register rows B-LEG-*, SPEC-005).
+"""Characterisation of the legacy and cross-cutting items at 470a3f9 (register rows B-LEG-*).
 
 B-LEG-001, 007, 017 and 019 are partial rows: the main behaviour is already asserted by an existing test, and these
 tests cover the sub-aspect the register lists as a GAP. B-LEG-020 is a GAP row. The workflows are read from the

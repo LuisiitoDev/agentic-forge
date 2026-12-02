@@ -17,7 +17,7 @@
     },
     "agent": {
       "enum": ["ba", "planner", "coder", "reviewer"],
-      "description": "The role that produced the result. Roles are fixed (constitution, technology constraints); there is no infrastructure agent."
+      "description": "The role that produced the result. Roles are fixed; there is no infrastructure agent."
     },
     "status": {
       "type": "string",
@@ -71,7 +71,7 @@
     },
     "verdict": {
       "enum": ["pass", "changes-requested", "blocked"],
-      "description": "Reviewer: the verdict, the same value as status. Advice for a person, never approval (Principle I)."
+      "description": "Reviewer: the verdict, the same value as status. Advice for a person, never approval."
     },
     "blocking": {"type": "integer", "minimum": 0, "description": "Reviewer: count of blocking findings."},
     "advisory": {"type": "integer", "minimum": 0, "description": "Reviewer: count of advisory findings."}

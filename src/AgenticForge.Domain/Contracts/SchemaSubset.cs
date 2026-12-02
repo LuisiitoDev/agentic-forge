@@ -8,7 +8,7 @@ namespace AgenticForge.Domain.Contracts;
 /// <summary>
 /// The JSON Schema subset the contracts use (draft 2020-12 semantics for these keywords). A keyword outside the subset
 /// is refused when the schema is read: it is never ignored, because an ignored constraint is a silently accepted payload
-/// (Principle X, fail closed). Annotations (<c>$schema</c>, <c>$id</c>, <c>title</c>, <c>description</c>, <c>$comment</c>)
+/// (fail closed). Annotations (<c>$schema</c>, <c>$id</c>, <c>title</c>, <c>description</c>, <c>$comment</c>)
 /// are allowed and have no effect.
 /// </summary>
 public static class SchemaSubset
