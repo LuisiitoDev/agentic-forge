@@ -29,6 +29,25 @@ a subscription token may be used in automation. Tests without GitHub: `python3 .
 
 **Exit:** labeling an issue `forge` in the target ends in a reviewed PR there, on Claude Code. Met on the sandbox.
 
+### Layered .NET app (cut-over from the single-file apps and Python)
+
+Tracked against [ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md) decision 3, which is Proposed
+and needs owner acceptance. Same ADR order, no dates. **Nothing here has run on GitHub**; no workflow runs the layered
+app yet.
+
+| Component (ADR-0046 order) | State in the code |
+|---|---|
+| JSON result protocol | Contracts, the JSON result reader and the canonical result comment exist in C# with parity tests. `deliver.py` handles a JSON fence when one is present (`has_json_fence`), but the agent specs and runtime context do not yet tell the agents to emit it ([ADR-0047](decisions/0047-json-result-protocol.md), Proposed) |
+| Application ports and the first use cases | Done in code: seven ports and the use cases listed in [layering](architecture/layering.md#what-exists-today), including the Reviewer's descent binding ([ADR-0048](decisions/0048-reviewer-binds-to-plan-commit-by-descent.md), Proposed) |
+| `gh` adapter and Cli `orchestrate` | `gh` adapters exist; the Cli has no `orchestrate` command |
+| Orchestrator workflow cut-over | Not started; `orchestrate.cs` still runs |
+| Intake | The Cli has `intake decide` and `DecideIntake`; `forge-intake.yml` still runs `intake.cs` |
+| Validation and governance (`guard`, `validate_changes`) | Ported to Domain (`Guard`, `Changes`); the Python scripts still run |
+| Delivery (`deliver`) | Not started |
+
+Open: the runner decision (prebuilt `linux-x64` binary or `dotnet run`), a sandbox run on GitHub of each cut-over step,
+and owner acceptance of ADR-0046, ADR-0047 and ADR-0048. `dotnet test AgenticForge.slnx` passes in Debug and Release.
+
 ## Phase 2 — Onboarding
 
 - No per-target configuration: the approved plan is the scope ([ADR-0030](decisions/0030-the-approved-plan-is-the-scope.md)).

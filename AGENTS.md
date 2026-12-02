@@ -63,7 +63,7 @@ docs/
   first-run-mobile.md     Short path to the first run, from a browser
   security-and-governance.md  Threat model and controls
   roadmap.md              Phases and exit criteria
-  architecture/layering.md  Projects, allowed references and architecture rules of the .NET solution
+  architecture/layering.md  Projects, allowed references, architecture rules and what exists today in the .NET solution
   decisions/              ADR-0001 to ADR-0047 (0040 and 0041 do not exist)
 ```
 
@@ -117,7 +117,9 @@ python3 .github/forge/tests/run.py    # orchestrator, intake, preflight, workflo
   SDK and build them once. Their Python originals stay as the parity reference.
 - The layered solution `AgenticForge.slnx` (`src/`, `tests/`; [layering](docs/architecture/layering.md),
   [ADR-0035](docs/decisions/0035-layered-dotnet-app.md)) is built and tested but not yet run by any workflow:
-  `dotnet test AgenticForge.slnx`. Application is still empty and the Cli only answers `--version`.
+  `dotnet test AgenticForge.slnx` (passes in Debug and Release). Domain holds the rules and contracts, Application the
+  ports and use cases, Infrastructure the result readers and `gh` adapters, and the Cli answers `--version` and
+  `intake decide`. See "What exists today" in [layering](docs/architecture/layering.md). Nothing of it has run on GitHub.
 - All other engine logic is Python, standard library only: preflight and `agent_yaml.py` in `.github/forge/`, the
   agents' scripts in `.github/forge/claude/` and the `claude-awf` action. The workflows only call them.
 - Agent prompts live in `.github/forge/agents/`.
