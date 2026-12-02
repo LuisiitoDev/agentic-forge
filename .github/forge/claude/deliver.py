@@ -55,9 +55,11 @@ def git(*args: str) -> str:
 
 
 def yaml_status(result: str) -> str:
-    """`status:` of the first ```yaml fence of the result."""
+    """`status:` of the first ```yaml fence of the result. The result is untrusted text: lines end at "\n" only, as
+    agent_yaml.py and orchestrate.cs read them (ME-72). str.splitlines() also splits on \v, \f, \x1c-\x1e, \x85,
+    U+2028, U+2029 and a lone \r, so a separator could make this reader see another status than the others."""
     inside = False
-    for line in result.splitlines():
+    for line in result.split("\n"):
         if not inside:
             inside = line.startswith("```yaml")
             continue
@@ -106,7 +108,12 @@ def plan_paths(target: str, issue: str, pr: str, bot: str) -> str:
 
 def has_plan_commit_line(text: str) -> bool:
     """True when any line of an agent's text looks like the engine's `Plan commit:` line (ADR-0047 decision 7)."""
-    return any(re.match(r"\s*plan\s+commit\s*:", line, re.I) for line in text.splitlines())
+    # Deliberately the STRICTER of two cuts: the lines on "\n" (how every other reader sees the text) AND the lines
+    # str.splitlines() makes (\v, \f, \x1c-\x1e, \x85, U+2028, U+2029, a lone \r). A refusal must not be dodged by
+    # a separator, so a `Plan commit:` line at the start of either kind of line is refused; a false positive only
+    # makes delivery fail closed.
+    lines = text.split("\n") + text.splitlines()
+    return any(re.match(r"\s*plan\s+commit\s*:", line, re.I) for line in lines)
 
 
 def plan_commit_of(body: str):
