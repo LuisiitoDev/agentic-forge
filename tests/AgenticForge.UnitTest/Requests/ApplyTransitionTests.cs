@@ -319,7 +319,7 @@ public class ApplyTransitionTests
     [Fact]
     public async Task A_run_that_did_not_start_blocks_the_request()
     {
-        _dispatcher.Outcome = new AgentRunOutcome(AgentRunStatus.NotStarted, string.Empty, null);
+        _dispatcher.Outcome = new AgentRunOutcome(AgentRunStatus.NotStarted, string.Empty, null, null);
 
         var outcome = await Apply(StageRules.AfterRun(RunOf(Stage.Ba, "complete")), Ctx());
 
@@ -335,7 +335,7 @@ public class ApplyTransitionTests
     [Fact]
     public async Task A_run_that_timed_out_blocks_the_request()
     {
-        _dispatcher.Outcome = new AgentRunOutcome(AgentRunStatus.TimedOut, string.Empty, null);
+        _dispatcher.Outcome = new AgentRunOutcome(AgentRunStatus.TimedOut, string.Empty, null, 5);
 
         var outcome = await Apply(StageRules.AfterRun(RunOf(Stage.Ba, "complete")), Ctx());
 
@@ -349,12 +349,13 @@ public class ApplyTransitionTests
     [Fact]
     public async Task A_completed_run_that_failed_is_returned_for_the_next_decision_not_hidden()
     {
-        _dispatcher.Outcome = new AgentRunOutcome(AgentRunStatus.Completed, "failure", null);
+        _dispatcher.Outcome = new AgentRunOutcome(AgentRunStatus.Completed, "failure", null, 5);
 
         var outcome = await Apply(StageRules.AfterRun(RunOf(Stage.Ba, "complete")));
 
         Assert.Equal(ApplyKind.Dispatched, outcome.Kind);
         Assert.Equal("failure", outcome.Run!.Conclusion);
+        Assert.Equal(5, outcome.Run.RunId);
     }
 
     [Fact]

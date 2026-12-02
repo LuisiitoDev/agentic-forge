@@ -36,6 +36,7 @@ public sealed class GhAgentDispatcherTests
 
         Assert.Equal(AgentRunStatus.Completed, outcome.Status);
         Assert.Equal("success", outcome.Conclusion);
+        Assert.Equal(123, outcome.RunId);
         Assert.Equal(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), outcome.StartedAt);
         Assert.Equal(
             ["workflow", "run", "forge-coder-claude.yml", "--repo", "octo/engine", "--ref", "main", "-f", "target=octo/target", "-f", "issue=7", "-f", "thread=9", "-f", "target_repo_name=target", "-f", "pr=9", "-f", "ref=forge/issue-7"],
@@ -62,6 +63,7 @@ public sealed class GhAgentDispatcherTests
         var outcome = await Make(runner).DispatchAndAwaitAsync(Ba, Quick, None);
 
         Assert.Equal(AgentRunStatus.NotStarted, outcome.Status);
+        Assert.Null(outcome.RunId);
         Assert.Equal(3, runner.Calls.Count(IsFind));
     }
 
@@ -72,6 +74,7 @@ public sealed class GhAgentDispatcherTests
         var outcome = await Make(runner).DispatchAndAwaitAsync(Ba, new AgentWait(TimeSpan.FromMilliseconds(5), 2, TimeSpan.FromMilliseconds(60)), None);
 
         Assert.Equal(AgentRunStatus.TimedOut, outcome.Status);
+        Assert.Equal(5, outcome.RunId);
     }
 
     [Fact]

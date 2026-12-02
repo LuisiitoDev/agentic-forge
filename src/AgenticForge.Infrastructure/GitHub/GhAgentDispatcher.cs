@@ -70,20 +70,21 @@ public sealed class GhAgentDispatcher : IAgentDispatcher
 
         if (id is null)
         {
-            return new AgentRunOutcome(AgentRunStatus.NotStarted, string.Empty, null);
+            return new AgentRunOutcome(AgentRunStatus.NotStarted, string.Empty, null, null);
         }
 
+        var runId = long.Parse(id, NumberStyles.None, CultureInfo.InvariantCulture);
         while (true)
         {
             var completed = await ReadRunAsync(id, cancellationToken).ConfigureAwait(false);
             if (completed is not null)
             {
-                return new AgentRunOutcome(AgentRunStatus.Completed, completed.Value.Conclusion, completed.Value.StartedAt);
+                return new AgentRunOutcome(AgentRunStatus.Completed, completed.Value.Conclusion, completed.Value.StartedAt, runId);
             }
 
             if (clock.GetElapsedTime(begun) >= wait.Timeout)
             {
-                return new AgentRunOutcome(AgentRunStatus.TimedOut, string.Empty, null);
+                return new AgentRunOutcome(AgentRunStatus.TimedOut, string.Empty, null, runId);
             }
 
             await Task.Delay(wait.PollInterval, clock, cancellationToken).ConfigureAwait(false);
