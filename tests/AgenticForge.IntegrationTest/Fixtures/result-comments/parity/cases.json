@@ -1009,8 +1009,9 @@
   "name": "plan-commit-in-body-7",
   "agent": "planner",
   "input": "## Planner result: ready-for-review\n\n```json\n{\"contractVersion\": \"1.0\", \"status\": \"ready-for-review\", \"type\": \"feature\", \"plan_dir\": \".forge/requests/7/\", \"tasks\": {\"app\": 2}, \"paths\": [\"src/a.cs\", \"docs/plan\"]}\n```\n\ntext\nPlan\u001ccommit: x\nmore\n",
-  "comment": "## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\ntype: feature\nplan_dir: .forge/requests/7/\ntasks:\n  app: 2\npaths:\n  - src/a.cs\n  - docs/plan\n```\n\n```json\n{\"contractVersion\":\"1.0\",\"status\":\"ready-for-review\",\"type\":\"feature\",\"plan_dir\":\".forge/requests/7/\",\"tasks\":{\"app\":2},\"paths\":[\"src/a.cs\",\"docs/plan\"]}\n```\n\ntext\nPlan\u001ccommit: x\nmore\n",
-  "neutralized": "## Planner result: ready-for-review\n\n```yaml\nstatus: ready-for-review\ntype: feature\nplan_dir: .forge/requests/7/\ntasks:\n  app: 2\npaths:\n  - src/a.cs\n  - docs/plan\n```\n\n```json\n{\"contractVersion\":\"1.0\",\"status\":\"ready-for-review\",\"type\":\"feature\",\"plan_dir\":\".forge/requests/7/\",\"tasks\":{\"app\":2},\"paths\":[\"src/a.cs\",\"docs/plan\"]}\n```\n\nTEXT\nPLAN\u001cCOMMIT: X\nMORE\n"
+  "reasons": [
+   "the result contains a 'Plan commit:' line, which only the engine writes"
+  ]
  },
  {
   "name": "plan-commit-in-body-8",
