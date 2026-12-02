@@ -58,6 +58,7 @@ possible in one reviewable step.
    ([ADR-0035](0035-layered-dotnet-app.md) decision 3). Before that, `deliver.py` refuses to apply a Coder patch if the
    plan branch head is neither the plan commit nor a descendant of it by this engine's own commits. The legacy readers
    skip the line: they read the heading and the first `yaml` fence.
+   *(2026-12-01: the Reviewer part is clarified by [ADR-0048](0048-reviewer-binds-to-plan-commit-by-descent.md): descent through the engine's own commits, not strict equality.)*
 8. **Authority is unchanged.** The block has no field that names a label, a destination or an approval. The contract
    already refuses such keys. A valid block is a claim about the work, not permission (invariant 3).
 
