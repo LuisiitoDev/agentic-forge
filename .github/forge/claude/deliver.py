@@ -254,7 +254,7 @@ def deliver(env) -> None:
                       "--jq", ".defaultBranchRef.name").strip()
         allowed = plan_paths(target, issue, pr, env.get("FORGE_BOT_LOGIN", "")) if agent == "coder" else ""
         with open(f"{art}/names.txt", encoding="utf-8", errors="surrogateescape") as f:
-            names = f.read().splitlines()
+            names = f.read().split("\n")
         with open(patch, "rb") as f:
             patch_bytes = f.read()
         reasons = validate(agent, issue, names, allowed, patch_bytes, literals)

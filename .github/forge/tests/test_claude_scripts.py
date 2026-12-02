@@ -14,7 +14,13 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 CLAUDE = os.path.join(ROOT, ".github", "forge", "claude")
 sys.path.insert(0, CLAUDE)
 import collect_changes  # noqa: E402
-import validate_changes  # noqa: E402
+
+# Loaded by path: another test file loads the 470a3f9 snapshot's validate_changes, which puts the snapshot's directory
+# first on sys.path, so a plain `import validate_changes` here could silently test the snapshot instead of this tree.
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location("validate_changes_worktree", os.path.join(CLAUDE, "validate_changes.py"))
+validate_changes = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(validate_changes)
 
 CLEAN_GIT = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 
@@ -96,6 +102,33 @@ class ValidateTests(unittest.TestCase):
         self.assertTrue(validate_changes.validate("coder", "7", [f"src/f{i}" for i in range(501)], "src/"))
         self.assertTrue(validate_changes.validate("coder", "7", ["src/a"], "src/", b"x" * (5 * 1024 * 1024 + 1)))
         self.assertTrue(validate_changes.validate("coder", "x7", ["src/a"], "src/"))
+
+    # ME-59: str.splitlines() also splits on \f, \v, \x1c-\x1e, \x85, U+2028, U+2029 and a lone \r, which put an
+    # added line's tail on a fragment without the leading "+", so the scans never saw it. Only \n ends a line.
+    SEPARATORS = ["\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85", " ", " ", "\r"]
+
+    @staticmethod
+    def _patch(line):
+        return ("--- a/src/a\n+++ b/src/a\n@@ -1 +1 @@\n" + line + "\n").encode("utf-8")
+
+    def test_secret_after_a_non_newline_separator_is_found(self):
+        key = "sk-ant-" + "A" * 24
+        for sep in self.SEPARATORS:
+            with self.subTest(sep=repr(sep)):
+                r = validate_changes.validate("coder", "7", ["src/a"], "src/", self._patch(f"+x{sep}{key}"))
+                self.assertEqual(r, ["the change adds what looks like an Anthropic key or token"])
+
+    def test_invisible_after_a_non_newline_separator_is_found(self):
+        for sep in self.SEPARATORS:
+            with self.subTest(sep=repr(sep)):
+                r = validate_changes.validate("coder", "7", ["src/a"], "src/", self._patch(f"+x{sep}a​b"))
+                self.assertEqual(r, ["the change adds invisible or bidirectional control characters"])
+
+    def test_a_separator_inside_a_path_or_prefix_does_not_make_two(self):
+        self.assertEqual(validate_changes.validate("coder", "7", ["src/a\x0csrc/b"], "src/"),
+                         ["unsafe path: src/a\x0csrc/b"])
+        self.assertEqual(validate_changes.validate("coder", "7", ["other/x"], "src\x0cother"),
+                         ["outside the paths the approved plan declares: other/x"])
 
     def test_cli(self):
         t = Tree(self); t.write("src/a.txt", "a\nb\n"); t.collect()
