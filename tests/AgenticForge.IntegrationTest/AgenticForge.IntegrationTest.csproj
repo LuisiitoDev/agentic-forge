@@ -13,6 +13,17 @@
     <ProjectReference Include="..\..\src\AgenticForge.Cli\AgenticForge.Cli.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The Cli build the process tests launch is the one of the configuration under test. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>CliBuildConfiguration</_Parameter1>
+      <_Parameter2>$(Configuration)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>CliTargetFramework</_Parameter1>
+      <_Parameter2>$(TargetFramework)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
     <!-- Example result comments of ADR-0047 (JSON block and engine-written YAML fence); copied to the output directory. -->
     <Content Include="Fixtures\result-comments\**\*.md" Link="ResultComments\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
