@@ -26,5 +26,7 @@
   <ItemGroup>
     <!-- Example result comments of ADR-0047 (JSON block and engine-written YAML fence); copied to the output directory. -->
     <Content Include="Fixtures\result-comments\**\*.md" Link="ResultComments\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Cases of the Python result_block.py (inputs, and the comment or reasons it gives), for the parity test of the canonical comment. -->
+    <Content Include="Fixtures\result-comments\parity\*.json" Link="ResultComments\parity\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
