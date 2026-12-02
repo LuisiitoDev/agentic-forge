@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the orchestrator (orchestrate.py at 470a3f9), SPEC-005, register rows B-ORCH-*.
+"""Characterisation of the orchestrator (orchestrate.py at 470a3f9), register rows B-ORCH-*.
 
 Each test runs the reference script (or its class, for the rows that name a method) against the fake gh. A test name
 carries its register id. Where the observed behaviour looks like a defect, the docstring says `BUG?`.

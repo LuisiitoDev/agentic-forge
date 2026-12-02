@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agentic-forge/change-set/1",
   "title": "Change set, contract 1.0",
-  "description": "The changes a writing agent made in its working copy: the changed paths (names.txt) and the patch (changes.patch). The payload carries neither the agent nor the issue: both come from the dispatch inputs, and the scope a Coder may change comes from the approved plan (ADR-0030). A valid change set is not an authorisation: validation of paths, size, modes, hidden text and credentials is a separate step (Principle XI).",
+  "description": "The changes a writing agent made in its working copy: the changed paths (names.txt) and the patch (changes.patch). The payload carries neither the agent nor the issue: both come from the dispatch inputs, and the scope a Coder may change comes from the approved plan (ADR-0030). A valid change set is not an authorisation: validation of paths, size, modes, hidden text and credentials is a separate step.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "contractVersion", "paths", "patch"],

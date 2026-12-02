@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the workflows at 470a3f9, SPEC-005, register rows B-WF-ORCH-*, B-WF-INTK-* and B-WF-DLV-*.
+"""Characterisation of the workflows at 470a3f9, register rows B-WF-ORCH-*, B-WF-INTK-* and B-WF-DLV-*.
 
 The shell of a workflow step is run, not only read, where the row describes a decision: the `resolve` step of
 forge-orchestrator.yml, and `intake.py` through its workflow's env. The rest is read from the workflow YAML of the

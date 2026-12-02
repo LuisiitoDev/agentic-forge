@@ -11,7 +11,7 @@ public class ChangeSetTests
     [Fact]
     public void A_change_set_naming_a_workflow_path_is_structurally_valid()
     {
-        // A valid contract is not an authorisation (Principle XI). Refusing a .github path is validation's job, not this
+        // A valid contract is not an authorisation. Refusing a .github path is validation's job, not this
         // contract's: the example "structurally-valid-but-refused" is accepted here and refused later.
         string json = "{" + Head + ",\"paths\":[\".github/workflows/ci.yml\"],\"patch\":\"\"}";
         ContractValidation result = AgenticForge.Domain.Contracts.Contracts.ChangeSetV1.Validate(json);

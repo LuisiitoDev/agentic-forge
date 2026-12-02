@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Characterisation of the agents' result YAML readers, SPEC-005, register rows B-YAML-*.
+"""Characterisation of the agents' result YAML readers, register rows B-YAML-*.
 
 The reader is orchestrate.py:62-152 at 470a3f9 (`yaml_block`, `yaml_field`, `yaml_nested`, `yaml_list`, `as_count`,
 `result_status`), called directly. `deliver.yaml_status` is the second reader (B-YAML-030). B-YAML-031 compares the
