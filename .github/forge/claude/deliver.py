@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guard import find_secrets, neutralize_result, risky_files  # noqa: E402
+from result_block import ResultRejected, canonical_comment, has_json_fence  # noqa: E402
 from validate_changes import validate  # noqa: E402
 
 # The engine's Python reader of the agents' YAML; orchestrate.cs reads it the same way (ADR-0034), so the scope
@@ -173,7 +174,17 @@ def deliver(env) -> None:
         patch_allowed = False
     else:
         patch_allowed = True
-    result = neutralize_result(result)
+    if not leaked and has_json_fence(result):
+        # The JSON protocol (ADR-0047): the block is validated and the comment rebuilt by the engine. Without a json
+        # fence the legacy YAML passthrough below stays as it was (agents still write YAML until the specs change).
+        try:
+            result = canonical_comment(result, agent, neutralize_result)
+        except ResultRejected as e:
+            log("the json result block was refused")
+            result = neutralize_result(rejected_result(title, agent, e.reasons))
+            patch_allowed = False
+    else:
+        result = neutralize_result(result)
     status = yaml_status(result)
     log(f"{agent} status: {status or 'unknown'}")
 
