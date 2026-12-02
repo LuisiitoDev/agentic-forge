@@ -8,11 +8,12 @@ namespace AgenticForge.Application.Ports;
 /// </summary>
 public sealed record AgentResultReading
 {
-    private AgentResultReading(string? payload, string? agent, string? status, IReadOnlyList<ResultRefusal> refusals)
+    private AgentResultReading(string? payload, string? agent, string? status, PlanSummary? plan, IReadOnlyList<ResultRefusal> refusals)
     {
         Payload = payload;
         Agent = agent;
         Status = status;
+        Plan = plan;
         Refusals = refusals;
     }
 
@@ -28,12 +29,16 @@ public sealed record AgentResultReading
     /// <summary>The status, equal in the heading and the block. Null when refused.</summary>
     public string? Status { get; }
 
+    /// <summary>The plan facts of an accepted Planner result (paths and task counts). Null for another role, or when refused.</summary>
+    public PlanSummary? Plan { get; }
+
     /// <summary>Why the comment was refused. Empty when accepted.</summary>
     public IReadOnlyList<ResultRefusal> Refusals { get; }
 
-    /// <summary>An accepted reading.</summary>
-    public static AgentResultReading Accepted(string payload, string agent, string status) => new(payload, agent, status, []);
+    /// <summary>An accepted reading. <paramref name="plan"/> is given for a Planner result.</summary>
+    public static AgentResultReading Accepted(string payload, string agent, string status, PlanSummary? plan = null) =>
+        new(payload, agent, status, plan, []);
 
     /// <summary>A refused reading. <paramref name="refusals"/> must not be empty.</summary>
-    public static AgentResultReading Refused(IReadOnlyList<ResultRefusal> refusals) => new(null, null, null, refusals);
+    public static AgentResultReading Refused(IReadOnlyList<ResultRefusal> refusals) => new(null, null, null, null, refusals);
 }
