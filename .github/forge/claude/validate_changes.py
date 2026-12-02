@@ -27,15 +27,16 @@ def norm(prefix: str) -> str:
 
 
 def added_lines(patch_text: str) -> str:
-    """The lines a patch adds, the only text the agent wrote."""
-    return "\n".join(l[1:] for l in patch_text.splitlines() if l.startswith("+") and not l.startswith("+++"))
+    """The lines a patch adds, the only text the agent wrote. Split on \\n only: str.splitlines() also splits on \\f,
+    \\v, \\x1c-\\x1e, \\x85, U+2028, U+2029 and a lone \\r, which would hide text from the scans (ME-59)."""
+    return "\n".join(l[1:] for l in patch_text.split("\n") if l.startswith("+") and not l.startswith("+++"))
 
 
 def validate(agent: str, issue: str, paths, allowed: str = "", patch_bytes: bytes = b"", literals=()) -> list:
     if not re.fullmatch(r"[0-9]+", issue or ""):
         return ["bad issue"]
     reasons = []
-    prefixes = [x for x in (norm(a) for a in allowed.splitlines()) if x]
+    prefixes = [x for x in (norm(a) for a in allowed.split("\n")) if x]
     count = 0
     for p in paths:
         if not p:
@@ -84,7 +85,7 @@ def main(argv) -> int:
         patch_bytes = open(patch, "rb").read() if os.path.getsize(patch) else b""
     except OSError:
         patch_bytes = b""
-    reasons = validate(agent, issue, sys.stdin.read().splitlines(), os.environ.get("ALLOWED", ""), patch_bytes)
+    reasons = validate(agent, issue, sys.stdin.read().split("\n"), os.environ.get("ALLOWED", ""), patch_bytes)
     for r in reasons:
         print(r)
     return 1 if reasons else 0
