@@ -31,6 +31,8 @@ _spec.loader.exec_module(_yaml)
 TITLES = {"ba": "BA", "planner": "Planner", "coder": "Coder", "reviewer": "Reviewer"}
 WRITERS = ("planner", "coder")
 MAX_RESULT_BYTES = 60000
+ENGINE_EMAIL = "forge-agent@users.noreply.github.com"   # the identity publish() commits as
+_PLAN_COMMIT_LINE = re.compile(r"^Plan commit: ([0-9a-f]{40})$")
 
 
 class Refused(Exception):
@@ -79,19 +81,69 @@ def comments_of(target: str, number: str) -> list:
         items.append(obj)
 
 
+def latest_plan(target: str, issue: str, pr: str, bot: str):
+    """The comment body of the latest Planner result the engine's bot posted (the plan a human approved), or None."""
+    if not bot:
+        return None
+    found = [c for n in (issue, pr) if n for c in comments_of(target, n)
+             if (c.get("user") or {}).get("login") == bot and (c.get("body") or "").startswith("## Planner result:")]
+    if not found:
+        return None
+    found.sort(key=lambda c: c.get("created_at", ""))
+    return found[-1]["body"]
+
+
 def plan_paths(target: str, issue: str, pr: str, bot: str) -> str:
     """The Coder's scope (ADR-0030): the `paths` of the latest Planner result the engine's bot posted, which is the
     plan a human approved. A newline list; empty when there is no such result or its list cannot be read, so the
     Coder may change nothing."""
-    if not bot:
+    body = latest_plan(target, issue, pr, bot)
+    if body is None:
         return ""
-    found = [c for n in (issue, pr) if n for c in comments_of(target, n)
-             if (c.get("user") or {}).get("login") == bot and (c.get("body") or "").startswith("## Planner result:")]
-    if not found:
-        return ""
-    found.sort(key=lambda c: c.get("created_at", ""))
-    paths = _yaml.yaml_list(_yaml.yaml_block(found[-1]["body"]), "paths")
+    paths = _yaml.yaml_list(_yaml.yaml_block(body), "paths")
     return "\n".join(paths or [])
+
+
+def has_plan_commit_line(text: str) -> bool:
+    """True when any line of an agent's text looks like the engine's `Plan commit:` line (ADR-0047 decision 7)."""
+    return any(re.match(r"\s*plan\s+commit\s*:", line, re.I) for line in text.splitlines())
+
+
+def plan_commit_of(body: str):
+    """The commit named by the line directly under the heading of an engine-posted Planner result, or None."""
+    lines = body.split("\n", 2)
+    m = _PLAN_COMMIT_LINE.match(lines[1]) if len(lines) > 1 else None
+    return m.group(1) if m else None
+
+
+def git_ok(*args: str) -> bool:
+    return subprocess.run(["git", "-C", "target", *args], capture_output=True).returncode == 0
+
+
+def plan_binding_reasons(target: str, issue: str, pr: str, ref: str, bot: str) -> list:
+    """ADR-0047 decision 7: the Coder's patch applies only on the plan a human approved. The head of the plan branch
+    must be the plan commit named in the approved Planner result, or descend from it by commits this engine made
+    (earlier Coder passes). A commit by anyone else after the approval means the approved plan may no longer be the plan
+    on the branch. Author and committer emails can be forged by someone who can push, so this narrows the gap and does
+    not close it; the approval and review gates close it in the layered use case. A Planner result without the line
+    (posted before this check existed) is read as before."""
+    body = latest_plan(target, issue, pr, bot)
+    if body is None or not ref:
+        return []
+    plan = plan_commit_of(body)
+    if plan is None:
+        log("the approved plan names no plan commit (posted before this check): not checked")
+        return []
+    git("fetch", "-q", "origin", ref)
+    head = git("rev-parse", f"origin/{ref}").strip()
+    if head == plan:
+        return []
+    if not git_ok("merge-base", "--is-ancestor", plan, head):
+        return [f"the plan branch no longer contains the approved plan commit {plan[:12]}"]
+    others = sorted({e for e in git("log", "--format=%ae%n%ce", f"{plan}..{head}").split() if e != ENGINE_EMAIL})
+    if others:
+        return [f"the plan branch has commits after the approved plan commit {plan[:12]} that the engine did not make"]
+    return []
 
 
 def rejected_result(title: str, agent: str, reasons) -> str:
@@ -100,7 +152,8 @@ def rejected_result(title: str, agent: str, reasons) -> str:
             f"The engine did not publish the changes of the {agent} agent:\n\n{bullets}\n")
 
 
-def publish(agent, target, issue, pr, ref, default, patch, art) -> None:
+def publish(agent, target, issue, pr, ref, default, patch, art):
+    """Applies the patch and pushes it. Returns the head commit of the plan branch for a Planner, else None."""
     git("config", "user.name", "forge-agent")
     git("config", "user.email", "forge-agent@users.noreply.github.com")
     msg = f"[forge] {agent} changes for #{issue}"
@@ -126,7 +179,7 @@ def publish(agent, target, issue, pr, ref, default, patch, art) -> None:
             title = re.sub(r"[\r\n]", "", title)[:200]
             run("gh", "pr", "create", "--repo", target, "--draft", "--base", default, "--head", branch,
                 "--title", f"[forge] {title}", "--body", f"Plan for #{issue}, prepared by the Forge planner. Closes #{issue}")
-        return
+        return git("rev-parse", "HEAD").strip()
     if not pr:
         raise Refused(f"A pull request is required to publish {agent} changes")
     info = json.loads(run("gh", "pr", "view", pr, "--repo", target,
@@ -174,7 +227,12 @@ def deliver(env) -> None:
         patch_allowed = False
     else:
         patch_allowed = True
-    if not leaked and has_json_fence(result):
+    if not leaked and has_plan_commit_line(result):
+        # Only the engine writes this line, under the heading, after its own push (ADR-0047 decision 7).
+        log("the result contains a 'Plan commit:' line")
+        result = neutralize_result(rejected_result(title, agent, ["the result contains a 'Plan commit:' line, which only the engine writes"]))
+        patch_allowed = False
+    elif not leaked and has_json_fence(result):
         # The JSON protocol (ADR-0047): the block is validated and the comment rebuilt by the engine. Without a json
         # fence the legacy YAML passthrough below stays as it was (agents still write YAML until the specs change).
         try:
@@ -200,11 +258,16 @@ def deliver(env) -> None:
         with open(patch, "rb") as f:
             patch_bytes = f.read()
         reasons = validate(agent, issue, names, allowed, patch_bytes, literals)
+        if not reasons and agent == "coder":
+            reasons = plan_binding_reasons(target, issue, pr, ref, env.get("FORGE_BOT_LOGIN", ""))
         if reasons:
             log("changes rejected")
             result = rejected_result(title, agent, reasons)
         else:
-            publish(agent, target, issue, pr, ref, default, patch, art)
+            head = publish(agent, target, issue, pr, ref, default, patch, art)
+            if head:
+                first, _, rest = result.partition("\n")
+                result = f"{first}\nPlan commit: {head}\n{rest}"
             risky = risky_files(names)
             if risky:
                 listing = "\n".join(f"- `{p}`" for p in risky[:30])
