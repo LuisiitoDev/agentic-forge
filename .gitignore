@@ -3,3 +3,10 @@ __pycache__/
 bin/
 obj/
 .claude/worktrees/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
