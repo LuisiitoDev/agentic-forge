@@ -37,3 +37,8 @@ def invariant_lower(value: str) -> str:
         candidate = character.lower()
         lowered.append(candidate if len(candidate) == 1 else character)
     return "".join(lowered)
+
+
+def ordinal_key(value: str) -> bytes:
+    """Return UTF-16 code-unit order, matching StringComparer.Ordinal (ResultTrust.cs:41)."""
+    return value.encode("utf-16-be", "surrogatepass")

@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable
 
+from agentic_forge.domain.text import ordinal_key
 from agentic_forge.domain.workflow.agent_statuses import parse
 from agentic_forge.domain.workflow.result_comment import ResultComment
 from agentic_forge.domain.workflow.stage import Stage
@@ -30,7 +31,7 @@ def trusted(comments: Iterable[ResultComment], bot_login: str) -> list[TrustedRe
         for comment in comments
         if comment.author is not None and comment.author == bot_login and (stage := stage_of(comment.body)) is not None
     ]
-    return sorted(results, key=lambda result: result.created_at)
+    return sorted(results, key=lambda result: ordinal_key(result.created_at))
 
 
 def latest(comments: Iterable[ResultComment], bot_login: str, stage: Stage | None = None) -> TrustedResult | None:

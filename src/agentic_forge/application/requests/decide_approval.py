@@ -12,6 +12,7 @@ from agentic_forge.domain.approval.approval_facts import ApprovalFacts
 from agentic_forge.domain.approval.approval_policy import ApprovalPolicy
 from agentic_forge.domain.approval.human_writer import is_authorised
 from agentic_forge.domain.approval.plan_facts import PlanFacts
+from agentic_forge.domain.text import ordinal_key
 from agentic_forge.domain.workflow.agent_status import AgentStatus
 from agentic_forge.domain.workflow.agent_statuses import parse
 from agentic_forge.domain.workflow.reason import Reason
@@ -79,7 +80,11 @@ def _latest_planner(
     candidates = [
         comment for comment in comments if comment.author == bot_login and stage_of(comment.body) is Stage.PLANNER
     ]
-    return max(enumerate(candidates), key=lambda pair: (pair[1].created_at, pair[0]))[1] if candidates else None
+    return (
+        max(enumerate(candidates), key=lambda pair: (ordinal_key(pair[1].created_at), pair[0]))[1]
+        if candidates
+        else None
+    )
 
 
 def _plan_facts(results: AgentResultReader, planner: IssueComment) -> PlanFacts:
