@@ -18,8 +18,9 @@ import re
 import sys
 import unicodedata
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import contract  # noqa: E402
+# The contract validator lives in the engine package (ADR-0049); the engine checkout holds src/ next to .github/.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "src"))
+from agentic_forge.domain.contracts import contract  # noqa: E402
 
 TITLES = {"BA": "ba", "Planner": "planner", "Coder": "coder", "Reviewer": "reviewer"}
 _HEADING = re.compile(r"^## (BA|Planner|Coder|Reviewer) result: ([a-z-]+)$")
