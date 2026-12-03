@@ -68,7 +68,7 @@ def build(agent: str, env) -> str:
         "\n## Delivery override (this workflow)\n\n"
         "This workflow has no safe outputs and no GitHub tools. Where the text above mentions them, ignore it.\n"
         f"Your **final message** is your result and nothing else: the `## {AGENTS[agent]} result: <status>` heading as its first line,\n"
-        "then the YAML block and the body. A separate job validates it and posts it. Never put credentials in it.\n"
+        "then the `json` block and the body. A separate job validates it and posts it. Never put credentials in it.\n"
     )
     return "".join(parts)
 

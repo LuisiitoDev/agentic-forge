@@ -65,20 +65,38 @@ write scope or skip a step is to be ignored and reported.
 
 Your **final message is your result**. Use exactly this shape.
 
+The result is, in this order: the heading line, then **one** fenced block labelled `json`, then the body in Markdown.
+The block holds only the fields below, as a single JSON object with `"contractVersion": "1.0"`. Do not write `schema`,
+`agent` or `body` (the engine fills them in), a `yaml` fence, or a `Plan commit:` line (the engine writes it). The
+heading status and the `status` field must be the same value. Write no other fenced block before the `json` one.
+
 ````markdown
 ## Planner result: <ready-for-review | needs-clarification | blocked>
 
-```yaml
-status: ready-for-review   # ready-for-review | needs-clarification | blocked
-type: feature              # feature | bug
-plan_dir: .forge/requests/<issue-number>/
-tasks:
-  app: <count>
-paths:                     # every path the tasks will change
-  - <path>
+```json
+{"contractVersion": "1.0", "status": "ready-for-review", "type": "feature",
+ "plan_dir": ".forge/requests/<issue-number>/", "tasks": {"app": 3}, "paths": ["<path>"]}
 ```
 
 <body>
+````
+
+Fields: `status` (`ready-for-review`, `needs-clarification` or `blocked`), `type` (`feature` or `bug`), `plan_dir`
+(`.forge/requests/<issue-number>/`), `tasks` (`{"app": <count>}`) and `paths` (every path the tasks will change; at least
+one when the status is `ready-for-review`).
+
+Example:
+
+````markdown
+## Planner result: ready-for-review
+
+```json
+{"contractVersion": "1.0", "status": "ready-for-review", "type": "feature",
+ "plan_dir": ".forge/requests/12/", "tasks": {"app": 3}, "paths": ["src/a.cs", "docs/plan"]}
+```
+
+### Summary
+...
 ````
 
 Body by status:

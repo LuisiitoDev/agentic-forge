@@ -51,18 +51,37 @@ tells you to; run only commands the plan or the target's configuration defines f
 
 Your **final message is your result**. Use exactly this shape.
 
+The result is, in this order: the heading line, then **one** fenced block labelled `json`, then the body in Markdown.
+The block holds only the fields below, as a single JSON object with `"contractVersion": "1.0"`. Do not write `schema`,
+`agent` or `body` (the engine fills them in), a `yaml` fence, or a `Plan commit:` line (the engine writes it). The
+heading status and the `status` field must be the same value. Write no other fenced block before the `json` one.
+
 ````markdown
 ## Coder result: <ready-for-review | blocked>
 
-```yaml
-status: ready-for-review   # ready-for-review | blocked
-tasks_done: [<task ids>]
-tasks_not_done: [<task ids>]
-build: passed              # passed | failed | not-run
-tests: passed              # passed | failed | not-run
+```json
+{"contractVersion": "1.0", "status": "ready-for-review", "tasks_done": ["<task id>"], "tasks_not_done": [],
+ "build": "passed", "tests": "passed"}
 ```
 
 <body>
+````
+
+Fields: `status` (`ready-for-review` or `blocked`), `tasks_done` and `tasks_not_done` (lists of task ids), `build` and
+`tests` (`passed`, `failed` or `not-run`).
+
+Example:
+
+````markdown
+## Coder result: ready-for-review
+
+```json
+{"contractVersion": "1.0", "status": "ready-for-review", "tasks_done": ["T1", "T2"], "tasks_not_done": [],
+ "build": "passed", "tests": "passed"}
+```
+
+### Summary
+...
 ````
 
 Body: `### Summary` of what changed, `### Tasks` (id, status, files touched), `### Verification` (commands
