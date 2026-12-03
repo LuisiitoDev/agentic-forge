@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using AgenticForge.Domain.Guard;
 
 namespace AgenticForge.Application.Requests;
 
@@ -9,9 +10,13 @@ internal static class DeliveryTexts
     private const int ListedRiskyFiles = 30;
 
     /// <summary>The blocked result the engine posts instead of an agent result it refuses. The reasons are listed one per line.</summary>
+    /// <remarks>
+    /// A reason can carry a file name, which is untrusted. One that could render as Markdown or HTML, or break its line, is
+    /// shown as a code span. deliver.py does not do this.
+    /// </remarks>
     internal static string Rejected(string title, string agent, IEnumerable<string> reasons)
     {
-        var bullets = string.Join("\n", reasons.Select(r => $"- {r}"));
+        var bullets = string.Join("\n", reasons.Select(r => $"- {Inert(r)}"));
         return $"## {title} result: blocked\n\n```yaml\nstatus: blocked\n```\n\n"
             + $"The engine did not publish the changes of the {agent} agent:\n\n{bullets}\n";
     }
@@ -33,8 +38,11 @@ internal static class DeliveryTexts
             return comment;
         }
 
-        var listing = string.Join("\n", risky.Take(ListedRiskyFiles).Select(p => $"- `{p}`"));
+        var listing = string.Join("\n", risky.Take(ListedRiskyFiles).Select(p => $"- {CodeSpan.Wrap(p)}"));
         return comment + "\n### Files to review closely\n\nThese files change dependencies, builds, CI or scripts, "
             + $"so a change here can run code. Read them before approving:\n\n{listing}\n";
     }
+
+    private static string Inert(string reason) =>
+        reason.Any(c => c is '`' or '@' or '[' or '<' or '&' || char.IsControl(c)) ? CodeSpan.Wrap(reason) : reason;
 }

@@ -423,6 +423,34 @@ public class PublishChangesTests
         Assert.DoesNotContain("Files to review closely", outcome.Comment, StringComparison.Ordinal);
     }
 
+    // ---- file names are untrusted text in the engine's own comments
+
+    [Theory]
+    [InlineData("a`@bob.sh", "``.forge/requests/12/a`@bob.sh``")]
+    [InlineData("![x](https:evil).sh", "`.forge/requests/12/![x](https:evil).sh`")]
+    [InlineData("a``b`.sh", "```.forge/requests/12/a``b`.sh```")]
+    public async Task ARiskyFileNameCannotLeaveItsCodeSpan(string name, string shown)
+    {
+        var outcome = await Plan(names: [$".forge/requests/12/{name}"]);
+
+        Assert.True(outcome.IsPublished);
+        Assert.EndsWith($"\n\n- {shown}\n", outcome.Comment, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("a`@bob", "``outside .forge/requests/12/: a`@bob``")]
+    [InlineData("![x](https:evil)", "`outside .forge/requests/12/: ![x](https:evil)`")]
+    [InlineData("<img src=x>`", "`` outside .forge/requests/12/: <img src=x>` ``")]
+    [InlineData("a\n@bob", "`unsafe path: a?@bob`")]
+    public async Task ARejectedFileNameIsShownAsInertText(string name, string shown)
+    {
+        var outcome = await Plan(names: [name]);
+
+        Assert.True(outcome.IsBlocked);
+        Assert.Contains($"\n- {shown}\n", outcome.Comment, StringComparison.Ordinal);
+        AssertNothingPublished();
+    }
+
     // ---- the Coder: scope and plan binding
 
     [Fact]
