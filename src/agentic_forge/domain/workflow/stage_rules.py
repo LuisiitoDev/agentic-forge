@@ -2,6 +2,7 @@
 
 from collections.abc import Set as AbstractSet
 
+from agentic_forge.domain.text import ordinal_key
 from agentic_forge.domain.workflow.agent_run import AgentRun
 from agentic_forge.domain.workflow.agent_status import AgentStatus
 from agentic_forge.domain.workflow.outcome import Outcome
@@ -75,7 +76,7 @@ def after_run(run: AgentRun) -> Transition:
     """Decide a completed run and freshness, as StageRules.cs:42-60 specifies."""
     if run.conclusion != "success":
         return Transition.block(Reason.RUN_ENDED)
-    if run.latest is None or run.latest.created_at < run.run_started_at:
+    if run.latest is None or ordinal_key(run.latest.created_at) < ordinal_key(run.run_started_at):
         return Transition.block(Reason.NO_RESULT)
     for rule in _RUN_RULES:
         if rule.matches(run.stage, run.latest.status):
@@ -156,7 +157,9 @@ def resume(
     """Resume the newest relevant clarification stage, per StageRules.cs:155-181."""
     if not needs_clarification_present:
         return Transition.ignore(Reason.NOT_WAITING_FOR_CLARIFICATION)
-    resume_planner = planner is not None and (ba is None or planner.created_at > ba.created_at)
+    resume_planner = planner is not None and (
+        ba is None or ordinal_key(planner.created_at) > ordinal_key(ba.created_at)
+    )
     if resume_planner:
         thread = ResultThread.PLAN_PULL_REQUEST if plan_pr_exists else ResultThread.ISSUE
         return Transition.send(Stage.PLANNER, thread, StateEffect.set_(StateLabel.PLANNING))

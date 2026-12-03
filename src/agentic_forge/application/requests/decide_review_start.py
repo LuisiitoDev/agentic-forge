@@ -12,6 +12,7 @@ from agentic_forge.application.requests.plan_commit_claim import ABSENT, matches
 from agentic_forge.domain.paths.review_facts import ReviewFacts
 from agentic_forge.domain.paths.review_gate import evaluate as evaluate_review_gate
 from agentic_forge.domain.paths.sensitive_paths import SensitivePaths
+from agentic_forge.domain.text import ordinal_key
 from agentic_forge.domain.workflow.outcome import Outcome
 from agentic_forge.domain.workflow.result_trust import stage_of
 from agentic_forge.domain.workflow.stage import Stage
@@ -57,7 +58,11 @@ def _latest_planner(
     candidates = [
         comment for comment in comments if comment.author == bot_login and stage_of(comment.body) is Stage.PLANNER
     ]
-    return max(enumerate(candidates), key=lambda pair: (pair[1].created_at, pair[0]))[1] if candidates else None
+    return (
+        max(enumerate(candidates), key=lambda pair: (ordinal_key(pair[1].created_at), pair[0]))[1]
+        if candidates
+        else None
+    )
 
 
 def _approved_paths(results: AgentResultReader, planner: IssueComment | None) -> tuple[str, ...] | None:
