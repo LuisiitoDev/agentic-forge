@@ -5,7 +5,8 @@ A target is any repository the engine may work in. Targets need no pipeline code
 ## Access
 
 - The engine uses a **GitHub App** installed on each target. At run time it mints a short-lived installation
-  token scoped to that single repository, with only the permissions it needs (contents and pull requests).
+  token scoped to that single repository, with the permissions the App asks for ([section 1 of the setup](github-app-setup.md#1-create-the-github-app)).
+  Each job then asks for a subset: the delivery job writes contents, issues and pull requests, and the Reviewer's job also reads Actions and security alerts.
 - Agents never see this token. The workflow, not the agent, clones, pushes the plan branch and opens the PR.
 - The engine keeps an **allowlist** of targets, the variable `FORGE_ALLOWED_TARGETS` ([ADR-0032](decisions/0032-one-allowlist.md)).
   The orchestrator skips a request for a target that is not on it, before any credential is created for that target.
