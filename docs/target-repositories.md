@@ -7,7 +7,8 @@ A target is any repository the engine may work in. Targets need no pipeline code
 - The engine uses a **GitHub App** installed on each target. At run time it mints a short-lived installation
   token scoped to that single repository, with only the permissions it needs (contents and pull requests).
 - Agents never see this token. The workflow, not the agent, clones, pushes the plan branch and opens the PR.
-- The engine keeps an **allowlist** of targets. A request for any other repository is rejected at intake.
+- The engine keeps an **allowlist** of targets, the variable `FORGE_ALLOWED_TARGETS` ([ADR-0032](decisions/0032-one-allowlist.md)).
+  The orchestrator skips a request for a target that is not on it, before any credential is created for that target.
 
 ## Onboarding a target
 
