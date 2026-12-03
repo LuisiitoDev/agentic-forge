@@ -20,6 +20,8 @@
 // Base class library only. `gh` is an external tool.
 #:property PublishAot=false
 #:property InvariantGlobalization=true
+#:property ImplicitUsings=enable
+#:property AnalysisLevel=latest
 
 using System.Diagnostics;
 using System.Text;
