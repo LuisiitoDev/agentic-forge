@@ -64,7 +64,7 @@ docs/
   security-and-governance.md  Threat model and controls
   roadmap.md              Phases and exit criteria
   architecture/layering.md  Projects, allowed references, architecture rules and what exists today in the .NET solution
-  decisions/              ADR-0001 to ADR-0047 (0040 and 0041 do not exist)
+  decisions/              ADR-0001 to ADR-0049 (0040 and 0041 do not exist)
 ```
 
 ## 4. Invariants (do not contradict without a new ADR)
