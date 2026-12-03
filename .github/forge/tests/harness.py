@@ -37,13 +37,41 @@ def csharp(name):
     return _BUILT[src]
 
 
+IMPL = os.environ.get("FORGE_IMPL", "cs")
+if IMPL not in ("cs", "py"):
+    raise RuntimeError(f"FORGE_IMPL must be cs or py, not {IMPL!r}")
+SRC = os.path.join(ROOT, "src")
+
+
+def python_engine(name):
+    """The command that runs the Python package's entry point for <name> (ADR-0049): `python -m agentic_forge <name>`.
+    The interpreter is FORGE_PYTHON (it must be 3.12 or later), or the one running the tests."""
+    return [os.environ.get("FORGE_PYTHON", sys.executable), "-m", "agentic_forge", name]
+
+
+def engine(name):
+    """The command that runs the engine's <name> script in the implementation FORGE_IMPL selects: `cs` (the default)
+    for the C# file-based apps, `py` for the Python package. The same black-box tests run against either (the
+    parity gate of ADR-0049)."""
+    return python_engine(name) if IMPL == "py" else csharp(name)
+
+
+def engine_env(env):
+    """The environment for an engine command: with the Python package, its src/ folder on PYTHONPATH."""
+    if IMPL != "py":
+        return env
+    path = env.get("PYTHONPATH")
+    return dict(env, PYTHONPATH=SRC if not path else SRC + os.pathsep + path)
+
+
 class Hook:
     """The FORGE_TEST hook of a C# script: one JSON request per line in, one `@@<json>` answer per line out. Lines
     before the answer are what the call printed (`printed`)."""
 
     def __init__(self, name):
-        self.proc = subprocess.Popen(csharp(name) + ["--test"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     text=True, env=dict(os.environ, PATH=BIN + os.pathsep + os.environ["PATH"]))
+        env = engine_env(dict(os.environ, PATH=BIN + os.pathsep + os.environ["PATH"]))
+        self.proc = subprocess.Popen(engine(name) + ["--test"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     text=True, env=env)
         self.printed = ""
 
     def call(self, request):
@@ -116,7 +144,7 @@ class FakeHub(unittest.TestCase):
         return subprocess.run([sys.executable, path], env=env, input=stdin, capture_output=True, text=True)
 
     def cs(self, name, env, stdin=None):
-        return subprocess.run(csharp(name), env=env, input=stdin, capture_output=True, text=True)
+        return subprocess.run(engine(name), env=engine_env(env), input=stdin, capture_output=True, text=True)
 
     def unhandled(self):
         return self.read("unhandled.log")
