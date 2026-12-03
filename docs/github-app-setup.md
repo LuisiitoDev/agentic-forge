@@ -3,7 +3,8 @@
 How to create the GitHub App and configure the engine repository and the targets. Intake is the reusable
 workflow of [ADR-0015](decisions/0015-reusable-workflow-intake.md): there is no webhook and no service to host.
 For the first run, follow the [first-run checklist](first-run-checklist.md); this page is the reference behind
-it. **Nothing here has run against GitHub yet.** Items marked **To verify** are not checked.
+it. The chain ran against GitHub on a sandbox repository on 2026-11-23 and 24 ([roadmap](roadmap.md), Phase 1).
+Items marked **To verify** are not checked.
 
 ## 1. Create the GitHub App
 
