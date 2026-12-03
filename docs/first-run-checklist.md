@@ -1,7 +1,8 @@
 # First real run: checklist
 
 Goal: label an issue `forge` in a throwaway target and watch it go through intake, orchestrator and agents on
-real GitHub, recording what holds and what does not. Nothing here has run before. Every step that settles a
+real GitHub, recording what holds and what does not. The sandbox chain ran on 2026-11-23 and 24 ([roadmap](roadmap.md),
+Phase 1); the steps below repeat it on a target and settle what is still **To verify**. Every step that settles a
 **To verify** says which one, and where to write the answer.
 
 Use a **throwaway private repository** you own as the target, and a cheap, bounded task ("add a README line").
@@ -40,7 +41,8 @@ Settings, Secrets and variables, Actions:
       Remove it after the run; the real policy is no self-approval ([ADR-0012](decisions/0012-approval-policy.md)).
 - [ ] Every agent runs on Claude Code inside AWF (`forge-<agent>-claude`, secret `CLAUDE_CODE_OAUTH_TOKEN`; [ADR-0022](decisions/0022-all-agents-on-claude-in-awf.md), [ADR-0024](decisions/0024-claude-code-only.md)).
       The App needs actions, code scanning, Dependabot and secret scanning read access for the Reviewer's token.
-      Only the BA has run on this design: expect to fix the first run of each other agent.
+      All five agents have run on this design on the sandbox (2026-11-23 and 24); the Reviewer reading CI inside AWF
+      is not verified yet ([roadmap](roadmap.md), Phase 1).
 - [ ] `ENGINE_REF` is a full commit SHA of the engine that has `.github/forge/intake.cs` (or `intake.py`, before [ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md)). The allowlist is the
       variable `FORGE_ALLOWED_TARGETS` only.
 
@@ -125,7 +127,7 @@ For every item above, write **Verified**, **Failed (why)** or **Workaround**:
 - [ ] Update the "Not yet verified" list in [ADR-0009](decisions/0009-github-agentic-workflows.md).
 - [ ] Update section 8 of the [intake spec](intake-spec.md) and the open points of
       [ADR-0015](decisions/0015-reusable-workflow-intake.md); turn each **To verify** into a fact or a decision.
-- [ ] Update the status in the [roadmap](roadmap.md) and AGENTS.md (it currently says nothing has run).
+- [ ] Update the status in the [roadmap](roadmap.md) and AGENTS.md if this run changes it (both record the sandbox run of 2026-11-23 and 24).
 - [ ] Remove `FORGE_ALLOW_SELF_APPROVAL` if you set it, and revoke the sandbox tokens if you do not keep them.
 
 ## If something fails
