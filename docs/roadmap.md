@@ -13,7 +13,7 @@ Documentation first, then code. Each phase is shippable and verified before the 
 ## Phase 1 — Engine skeleton with one target
 
 - GitHub App used only for short-lived tokens to act on targets (no webhook), a reusable intake workflow called
-  by each target, and `repository_dispatch` into the engine repo ([ADR-0015](decisions/0015-reusable-workflow-intake.md)).
+  by each target, and `workflow_dispatch` into the engine repo ([ADR-0015](decisions/0015-reusable-workflow-intake.md), amended by [ADR-0031](decisions/0031-least-privilege-dispatch.md)).
 - Allowlist, sender-authority checks, loop prevention and idempotent stages.
 - The label-driven pipeline and the shared agent workflow, working against one target repository.
 - Agents on Claude Code inside AWF ([ADR-0022](decisions/0022-all-agents-on-claude-in-awf.md), [ADR-0024](decisions/0024-claude-code-only.md)), with provider-neutral specs for the four agents (BA, Planner, Coder, Reviewer; the Infra agent was removed by [ADR-0023](decisions/0023-no-infra-agent.md)).
