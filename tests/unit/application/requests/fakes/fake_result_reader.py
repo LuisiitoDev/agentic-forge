@@ -26,4 +26,6 @@ class FakeResultReader:
             return AgentResultReading.refused((ResultRefusal("$", "malformed", "not a valid result"),))
         agent = match.group(1).lower()
         plan = self.plans_by_body.get(body, self.plan) if agent == "planner" else None
-        return AgentResultReading.accepted("{}", self.agent_override or agent, match.group(2), plan)
+        return AgentResultReading.accepted(
+            "{}", agent if self.agent_override is None else self.agent_override, match.group(2), plan
+        )
