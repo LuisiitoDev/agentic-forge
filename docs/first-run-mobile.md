@@ -26,7 +26,7 @@ You do not need to repeat it:
    The manifest flow needs a form post, so create it by hand. Record whether GitHub accepted an App with no webhook.
 3. **Install the App** on `OWNER/agentic-forge` and on `OWNER/forge-sandbox` only.
 4. **Dispatch token.** Settings, Developer settings, Fine-grained tokens, New. Repository access: only
-   `OWNER/agentic-forge`. Permission: Contents read and write. Copy it.
+   `OWNER/agentic-forge`. Permission: Actions read and write (plus Contents read if the engine repository is private, [ADR-0031](decisions/0031-least-privilege-dispatch.md)). Copy it.
 5. **Engine repository** (`OWNER/agentic-forge`, Settings, Secrets and variables, Actions):
 
    | Kind | Name | Value |
