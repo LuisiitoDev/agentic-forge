@@ -10,8 +10,8 @@ import unittest
 
 from harness import FORGE, ROOT
 
-sys.path.insert(0, f"{FORGE}/claude")
-import contract  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from agentic_forge.domain.contracts import contract  # noqa: E402
 
 EXAMPLES = os.path.join(ROOT, "tests", "AgenticForge.UnitTest", "Fixtures", "examples")
 COMMENTS = os.path.join(ROOT, "tests", "AgenticForge.IntegrationTest", "Fixtures", "result-comments")

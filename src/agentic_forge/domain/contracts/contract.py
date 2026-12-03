@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validates a JSON payload against an engine contract: the Python twin of src/AgenticForge.Domain/Contracts (ADR-0047).
 
-It reads the same schema files the .NET Domain embeds and implements the same JSON Schema subset, with the same
+It reads its own copy of the schema files the .NET Domain embeds (schemas/, kept byte-identical until the .NET code
+is removed, ADR-0049) and implements the same JSON Schema subset, with the same
 rules: a keyword outside the subset is refused when the schema is read (never ignored, so no constraint is silently
 dropped), an unsupported `contractVersion` is refused before the schema is consulted, a duplicate field is an error,
 and the error codes and JSON Pointer locations are the Domain's. A valid payload is a claim about shape, not
@@ -15,8 +16,7 @@ import re
 from collections import namedtuple
 
 SUPPORTED_VERSION = "1.0"
-SCHEMA_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
-                                          "src", "AgenticForge.Domain", "Contracts", "Schemas"))
+SCHEMA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schemas")
 _ANNOTATIONS = {"$schema", "$id", "title", "description", "$comment"}
 _TYPE_NAMES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 _INT64 = (-(2 ** 63), 2 ** 63 - 1)

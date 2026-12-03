@@ -16,6 +16,9 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
 where = ["src"]
 include = ["agentic_forge*"]
 
+[tool.setuptools.package-data]
+agentic_forge = ["py.typed", "domain/contracts/schemas/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/architecture"]
 pythonpath = ["src"]
@@ -27,11 +30,24 @@ target-version = "py312"
 src = ["src", "tests"]
 extend-exclude = [".github", "src/AgenticForge.*", "tests/AgenticForge.*"]
 
+[tool.ruff.format]
+# Moved as-is (ADR-0049); restyled in its own PR.
+exclude = ["src/agentic_forge/domain/contracts/contract.py"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Moved as-is (ADR-0049); restyled in its own PR.
+"src/agentic_forge/domain/contracts/contract.py" = ["E", "B", "UP", "I"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 files = ["src/agentic_forge"]
 mypy_path = "src"
+
+# contract.py was moved as-is from .github/forge/claude/ (ADR-0049). It is typed and restyled in its own PR.
+[[tool.mypy.overrides]]
+module = "agentic_forge.domain.contracts.contract"
+ignore_errors = true
