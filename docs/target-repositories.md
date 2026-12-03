@@ -38,7 +38,8 @@ admin or maintain approver.
 
 The engine does not read `CODEOWNERS`: any human with write access may approve a plan
 ([ADR-0011](decisions/0011-approval-by-write-access.md)). To enforce ownership, enable branch protection with
-*Require review from Code Owners* on the target. GitHub then applies it to the plan PR at merge.
+*Require review from Code Owners* on the target. GitHub is then expected to apply it to the plan PR at merge.
+**To verify:** that behaviour is GitHub's, and has not been checked on the sandbox.
 
 ## Isolation
 

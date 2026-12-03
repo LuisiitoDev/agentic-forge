@@ -1,8 +1,8 @@
 name: forge-intake
 
 # Intake for the Forge pipeline (ADR-0015, docs/intake-spec.md). A target repository calls this workflow from a
-# thin caller (.github/forge/templates/forge-caller.yml); it turns the issue event into one repository_dispatch
-# to this repository, where forge-orchestrator takes over. No model runs here.
+# thin caller (.github/forge/templates/forge-caller.yml); it turns the issue event into one workflow_dispatch
+# to this repository (ADR-0031), where forge-orchestrator takes over. No model runs here.
 #
 # Intake is an early filter, never the security boundary: the orchestrator re-checks the allowlist, the sender
 # and the approval policy. The caller file is editable by the target, so nothing here is trusted because of it.
