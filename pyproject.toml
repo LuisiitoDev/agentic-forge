@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-forge"
+version = "0.1.0"
+description = "Agentic Forge engine: intake, orchestrator, delivery and the agents' scripts."
+requires-python = ">=3.12"
+dependencies = []  # standard library only at runtime (ADR-0049)
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["agentic_forge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/architecture"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = [".github", "src/AgenticForge.*", "tests/AgenticForge.*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/agentic_forge"]
+mypy_path = "src"
