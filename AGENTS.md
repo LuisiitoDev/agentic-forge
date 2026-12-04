@@ -34,7 +34,8 @@ AGENTS.md                 This file
   forge/runtime/          Shared run-time context imported by every agent workflow
   forge/orchestrate.cs    Deterministic orchestrator logic. What the workflow runs today (C# file-based app, ADR-0034)
   forge/orchestrate.py    Python original: the behavioural reference for parity, not run by any workflow (ADR-0035)
-  forge/intake.cs         Intake decision logic, what the workflow runs today (docs/intake-spec.md; ADR-0034)
+  forge/intake.cs         Intake decision logic, the C# reference of `python3 -m agentic_forge intake`, which the
+                          workflow runs (docs/intake-spec.md; ADR-0034, ADR-0049)
   forge/intake.py         Python original: the behavioural reference, not run by any workflow (ADR-0035)
   forge/agent_yaml.py     Python reader of the agents' result YAML; must agree with orchestrate.cs
   forge/preflight.py      Read-only configuration check, run by workflows/forge-preflight.yml

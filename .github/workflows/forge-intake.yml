@@ -40,21 +40,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out the intake script and the allowlist
+      - name: Check out the engine package
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: LuisiitoDev/agentic-forge
           ref: ${{ inputs.engine-ref }}
           token: ${{ secrets.dispatch-token }}
-          sparse-checkout: .github/forge
+          sparse-checkout: src/agentic_forge
           path: engine
           persist-credentials: false
-
-      # The script is a .NET 10 file-based app (ADR-0034).
-      - name: Set up .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: "10.0.x"
 
       - name: Decide and dispatch
         env:
@@ -71,6 +65,7 @@ jobs:
           ENGINE_REPO: LuisiitoDev/agentic-forge
           ENGINE_BRANCH: main
           DISPATCH_TOKEN: ${{ secrets.dispatch-token }}
-          DOTNET_NOLOGO: "1"
-          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
-        run: dotnet run engine/.github/forge/intake.cs
+          PYTHONPATH: engine/src
+        # The engine package, standard library only, on the runner's python3 (ADR-0049). That ubuntu-latest's python3
+        # is 3.12 or later, as pyproject.toml requires, is To verify.
+        run: python3 -m agentic_forge intake
