@@ -52,7 +52,12 @@ class Intake(unittest.TestCase):
         self.assertEqual([s for s in steps(self.w) if "run" in s and EXPR in s["run"]], [])
         self.assertTrue(all(SHA_PIN.search(s["uses"]) for s in steps(self.w) if "uses" in s))
         self.assertIs([s["with"]["persist-credentials"] for s in steps(self.w) if "checkout" in s.get("uses", "")][0], False)
-        self.assertEqual([s["run"] for s in steps(self.w) if "run" in s], ["dotnet run engine/.github/forge/intake.cs"])
+        self.assertEqual([s["run"] for s in steps(self.w) if "run" in s], ["python3 -m agentic_forge intake"])
+        decide = [s for s in steps(self.w) if "run" in s][0]
+        self.assertEqual(decide["env"]["PYTHONPATH"], "engine/src")
+        checkout = [s for s in steps(self.w) if "checkout" in s.get("uses", "")][0]
+        self.assertEqual(checkout["with"]["sparse-checkout"], "src/agentic_forge")
+        self.assertFalse(any("setup-dotnet" in s.get("uses", "") for s in steps(self.w)))
 
     def test_caller_template(self):
         self.assertEqual(self.c["permissions"], {})

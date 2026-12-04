@@ -17,14 +17,15 @@ policy ([security](security-and-governance.md)). Intake is an early filter, **ne
 | --- | --- | --- |
 | Caller workflow | Target repository | Triggers on `issues: [labeled]` only ([ADR-0029](decisions/0029-labels-are-the-only-trigger.md)); calls the intake workflow pinned to a tag or SHA. No logic |
 | Intake workflow | Engine repository, `on: workflow_call` | Runs the steps below |
-| `intake.cs` | Engine repository, `.github/forge/` | The decision logic, testable without GitHub. A .NET 10 file-based app, like `orchestrate.cs` ([ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md)) |
+| `agentic_forge intake` | Engine repository, `src/agentic_forge/` | The decision logic, testable without GitHub. The engine's Python package, standard library only, run as `python3 -m agentic_forge intake` (ADR-0049). `.github/forge/intake.cs` ([ADR-0034](decisions/0034-intake-and-orchestrator-in-csharp.md)) is its behavioural reference until it is removed |
 
-Only `intake.cs` is covered by the tests here. The two workflow files are thin: they map GitHub's event context
-to the variables in section 3 and run `intake.cs`, which calls `Decide` and `Send`.
+The tests here cover the intake (`FORGE_IMPL=py` for the Python package, `cs` for `intake.cs`). The two workflow files are
+thin: they map GitHub's event context to the variables in section 3 and run the intake, which calls `Decide` and `Send`.
 
-## 3. Interface of `intake.cs`
+## 3. Interface of the intake
 
-The script has two functions, `Intake.Decide` and `Intake.Send`; run with `dotnet run intake.cs`, it calls both.
+The intake has two functions, `Decide` and `Send`; run as `python3 -m agentic_forge intake`, it calls both. `intake.cs`
+has the same two, as `Intake.Decide` and `Intake.Send`.
 
 ### Inputs (environment)
 
@@ -163,7 +164,7 @@ no logic, the shipped allowlist is empty).
 
 ## 9. Definition of done
 
-- `intake.cs` passes every case in section 6.
+- The intake passes every case in section 6.
 - `test_intake.py` is part of `python3 .github/forge/tests/run.py`.
 - The orchestrator tests (`python3 .github/forge/tests/run.py`) still pass.
 - The intake and caller workflows exist and follow section 7 (done, unverified on GitHub).

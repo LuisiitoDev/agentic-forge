@@ -41,7 +41,7 @@ app yet.
 | Application ports and the first use cases | Done in code: seven ports and the use cases listed in [layering](architecture/layering.md#what-exists-today), including the Reviewer's descent binding ([ADR-0048](decisions/0048-reviewer-binds-to-plan-commit-by-descent.md), Proposed) |
 | `gh` adapter and Cli `orchestrate` | `gh` adapters exist; the Cli has no `orchestrate` command |
 | Orchestrator workflow cut-over | Not started; `orchestrate.cs` still runs |
-| Intake | The Cli has `intake decide` and `DecideIntake`; `forge-intake.yml` still runs `intake.cs` |
+| Intake | `forge-intake.yml` runs `python3 -m agentic_forge intake` (ADR-0049); not yet run on GitHub |
 | Validation and governance (`guard`, `validate_changes`) | Ported to Domain (`Guard`, `Changes`); the Python scripts still run |
 | Delivery (`deliver`) | Not started |
 
