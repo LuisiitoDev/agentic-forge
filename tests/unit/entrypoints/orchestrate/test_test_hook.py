@@ -114,9 +114,19 @@ def test_main_test_serves_the_hook(monkeypatch: pytest.MonkeyPatch, capsys: pyte
     assert capsys.readouterr().out == "@@true\n"
 
 
-@pytest.mark.parametrize("args", [[], ["--test", "x"], ["run"]])
+@pytest.mark.parametrize("args", [["--test", "x"], ["run"], ["intake"]])
 def test_main_without_test_is_a_usage_error(args: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     assert main(args) == 2
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "usage" in captured.err
+
+
+def test_main_without_arguments_runs_the_orchestration(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("os.environ", {})
+    assert main([]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "[forge] error: KeyNotFoundException: missing environment variable TARGET\n"

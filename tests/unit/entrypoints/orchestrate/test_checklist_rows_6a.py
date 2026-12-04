@@ -6,10 +6,11 @@ from __future__ import annotations
 import io
 import json
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
-from agentic_forge.entrypoints.orchestrate import main, paths, results
+from agentic_forge.entrypoints.orchestrate import dotnet_errors, dotnet_parse, main, paths, results
 from agentic_forge.entrypoints.orchestrate.comment import Comment
 from agentic_forge.entrypoints.orchestrate.results import S
 from agentic_forge.entrypoints.orchestrate.test_hook import serve
@@ -500,7 +501,7 @@ def test_a107_the_hook_writes_nothing_but_answers() -> None:
     assert len(out.splitlines()) == 3
 
 
-# ---------------------------------------------------------------- AT1-AT13: the test rows of test_orchestrate_parse.py
+# ---------------------------------------------------------------- AT1-AT13: the test rows of test_orchestrate_dotnet_parse.py  # noqa: E501
 PLANNER = (
     "## Planner result: #12\n\n"
     + yaml_body("status: ready-for-review", "tasks:", "  app: 3", "  infra: 1", "paths:", "  - src/a.cs")
@@ -697,14 +698,61 @@ def test_al18_an_adversarial_body_does_not_change_the_reads() -> None:
     assert paths.scope_violations(["evil/x"], "12", ["src/a.cs"]) == ["evil/x"]
 
 
+# ---------------------------------------------------------------- A84-A89: Count, IntEnv, TryTime
+def test_a84_count_reads_digits_and_anything_else_as_zero() -> None:
+    assert (dotnet_parse.count("12"), dotnet_parse.count("x"), dotnet_parse.count(""), dotnet_parse.count("1x")) == (
+        12,
+        0,
+        0,
+        0,
+    )
+
+
+def test_a85_count_saturates_to_long_max() -> None:
+    assert dotnet_parse.count("9223372036854775807") == dotnet_parse.LONG_MAX
+    assert dotnet_parse.count("9" * 40) == dotnet_parse.LONG_MAX
+
+
+def test_a86_int_env_signs_and_errors() -> None:
+    assert (dotnet_parse.int_env("+5"), dotnet_parse.int_env("-5"), dotnet_parse.int_env(" 7 ")) == (5, -5, 7)
+    for bad in ("", "1_000", "1e3", "\u0661\u0662"):
+        with pytest.raises(dotnet_errors.FormatException):
+            dotnet_parse.int_env(bad)
+    for big in ("2147483648", "-2147483649"):
+        with pytest.raises(dotnet_errors.OverflowException):
+            dotnet_parse.int_env(big)
+
+
+@pytest.mark.parametrize("setting", ['"AWAIT_FIND_TRIES", "9"', '"AWAIT_MAX", "5400"', '"FORGE_MAX_STAGES", "12"'])
+def test_a87_int_env_defaults(setting: str) -> None:
+    root = Path(__file__).resolve().parents[4]
+    assert setting in (root / ".github/forge/orchestrate.cs").read_text(encoding="utf-8")
+    assert setting.replace('"', "'") in (root / "src/agentic_forge/entrypoints/orchestrate/orchestrator.py").read_text(
+        encoding="utf-8"
+    ).replace('"', "'")
+
+
+def test_a88_try_time() -> None:
+    moment = dotnet_parse.try_time("2026-11-18T09:00:00Z")
+    assert moment is not None and moment.year == 2026 and moment.tzinfo is not None
+    assert dotnet_parse.try_time("2026-02-30T00:00:00Z") is None
+    assert dotnet_parse.try_time("2026-11-18 09:00:00") is None
+
+
+def test_a89_try_time_digit_counts_and_ranges() -> None:
+    for bad in (
+        "26-11-18T09:00:00Z",
+        "2026-1-18T09:00:00Z",
+        "2026-11-18T24:00:00Z",
+        "2026-11-18T09:00:60Z",
+        "0000-01-01T00:00:00Z",
+    ):
+        assert dotnet_parse.try_time(bad) is None
+    assert dotnet_parse.try_time("0001-01-01T00:00:00Z") is not None
+
+
 # ---------------------------------------------------------------- rows not covered here
 SKIPPED = [
-    ("A84", "part B: Count, orchestrate.cs:302-303, 327-328"),
-    ("A85", "part B: Count saturates to long.MaxValue, orchestrate.cs:303"),
-    ("A86", "part B: IntEnv, orchestrate.cs:305"),
-    ("A87", "part B: IntEnv defaults, orchestrate.cs:963, 981, 999"),
-    ("A88", "part B: TryTime, orchestrate.cs:930-932"),
-    ("A89", "part B: TryTime digit counts, orchestrate.cs:931"),
     ("A106", "design row: a new return type needs a JsonSerializable entry in C#; Python's dumps has no registry"),
     (
         "AT8",
