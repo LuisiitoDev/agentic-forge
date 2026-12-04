@@ -6,6 +6,7 @@ import sys
 
 from agentic_forge import __version__
 from agentic_forge.entrypoints.intake import main as intake_main
+from agentic_forge.entrypoints.orchestrate import main as orchestrate_main
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -15,7 +16,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args and args[0] == "intake":
         return intake_main(args[1:])
-    print("usage: python3 -m agentic_forge --version | intake", file=sys.stderr)
+    if args and args[0] == "orchestrate":
+        return orchestrate_main(args[1:])
+    print("usage: python3 -m agentic_forge --version | intake | orchestrate", file=sys.stderr)
     return 2
 
 
