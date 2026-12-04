@@ -1,0 +1,1 @@
+"""Intake delivery adapter."""
