@@ -3,7 +3,7 @@
 A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
 permission. Skills are proposed by the Skilltron and used only after a human merges them
 ([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Built so far: the validator, the loader with one
-hand-written seed skill, the Skillsmith and its workflow, and the evaluation checks and scorer. The job that runs the
+hand-written seed skill, the Skilltron and its workflow, and the evaluation checks and scorer. The job that runs the
 fixtures on the sandbox is not built yet.
 
 ## Location
