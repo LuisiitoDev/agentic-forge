@@ -2,7 +2,8 @@
 
 A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
 permission. Skills are proposed by the Skillsmith and used only after a human merges them
-([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Nothing here is built yet.
+([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Built so far: the validator, the loader with one
+hand-written seed skill, and the Skillsmith's spec, configuration and input collector. Its workflow is not built yet.
 
 ## Location
 
@@ -101,6 +102,18 @@ of every enabled skill whose `agents` contains the agent and whose `scope` is `a
 validated again when the prompt is built; one that fails is skipped with a warning in the job log. With no matching
 skill, the prompt has no such section. The agent reads the full `SKILL.md` from the engine checkout when it applies,
 and names the skills it read, with their versions, in its result's body under a `Playbooks used` heading.
+
+## Proposing
+
+The Skillsmith ([spec](../.github/forge/agents/skillsmith.md)) reads three files that `collect_history.py` writes
+before it starts, so the agent needs no GitHub token:
+
+- `results.md`: only the engine bot's `## <Agent> result:` comments and reviews from the issues and pull requests a
+  person chose (at most 20, at most 200 KB), cleaned with `guard.clean_tree`. Text written by people is never collected.
+- `runs.json`: the target and the issue or pull request each group came from.
+- `skills.md`: the merged, enabled skills that still pass the validator.
+
+Its configuration is read, search and edit, no shell, and the Anthropic API only. It writes at most one proposal.
 
 ## Rollback
 
