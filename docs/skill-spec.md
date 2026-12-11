@@ -86,11 +86,21 @@ and without the skill and puts both outcomes in the pull request.
 
 A case has exactly these two keys. The file is at most 16 KB and follows the same text rules as `SKILL.md`.
 
+## Index
+
+```json
+{"skills": {"react-test-conventions": {"enabled": true}}}
+```
+
+A skill is offered only when it is listed here with `enabled: true`. A skill directory not in the index is never loaded.
+
 ## Loading
 
-`build_prompt.py` appends "Playbooks you may use": the `name` and `description` of every enabled skill whose `agents`
-contains the agent and whose `scope` is `any` or the target. The agent reads the full `SKILL.md` from the engine
-checkout when it applies, and lists the skills it read, with their versions, in its result.
+`build_prompt.py` appends "Playbooks you may use" after the agent's spec: the `name`, `version`, `description` and path
+of every enabled skill whose `agents` contains the agent and whose `scope` is `any` or the target. Each skill is
+validated again when the prompt is built; one that fails is skipped with a warning in the job log. With no matching
+skill, the prompt has no such section. The agent reads the full `SKILL.md` from the engine checkout when it applies,
+and names the skills it read, with their versions, in its result's body under a `Playbooks used` heading.
 
 ## Rollback
 

@@ -122,6 +122,7 @@ jobs:
           REF: ${{ inputs.ref }}
           ENGINE_DIR: engine
           AGENT: ${{ inputs.agent }}
+          FORGE_SKILLS: ${{ vars.FORGE_SKILLS }}
         run: python3 engine/.github/forge/claude/build_prompt.py "$AGENT" > prompt.md
 
       # A pristine copy of the target, to tell what the agent changed without trusting target/.git.
