@@ -39,7 +39,7 @@ source_runs: [11, 12]
 
 1. Do the thing.
 """
-EVALS = '[{"fixture": "a", "checks": ["x"]}, {"fixture": "b", "checks": ["y"]}]\n'
+EVALS = '[{"fixture": "a", "checks": ["status is done"]}, {"fixture": "b", "checks": ["changed nothing"]}]\n'
 RESULT = "## Skillsmith result: proposed\n\n```yaml\nstatus: proposed\nskill: one\nversion: 1\n```\n\n### Pattern\n\nSeen twice.\n"
 
 

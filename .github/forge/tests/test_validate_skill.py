@@ -34,7 +34,7 @@ Use it when a task adds or changes a component.
 
 Do not snapshot whole pages.
 """
-CASES = [{"fixture": "sandbox issue: add a button", "checks": ["status is ready-for-review", "a test file changed"]},
+CASES = [{"fixture": "sandbox issue: add a button", "checks": ["status is ready-for-review", "changed frontend/src"]},
          {"fixture": "sandbox issue: rename a prop", "checks": ["status is ready-for-review"]}]
 
 
@@ -181,6 +181,7 @@ class Evals(Skill):
         self.assertRefused(GOOD, "list of 2 or 3", cases=CASES * 2)
         self.assertRefused(GOOD, "case 2", cases=[CASES[0], {"fixture": "x", "checks": []}])
         self.assertRefused(GOOD, "case 1", cases=[{"fixture": "x", "checks": ["a"], "run": "rm -rf /"}, CASES[1]])
+        self.assertRefused(GOOD, "check grammar", cases=[CASES[0], {"fixture": "x", "checks": ["looks fine to me"]}])
         self.assertRefused(GOOD, "not valid UTF-8 JSON", cases="{not json")
 
     def test_text_rules_apply_to_evals_too(self):
