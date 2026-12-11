@@ -1,7 +1,7 @@
 # Skill spec
 
 A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
-permission. Skills are proposed by the Skillsmith and used only after a human merges them
+permission. Skills are proposed by the Skilltron and used only after a human merges them
 ([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Nothing here is built yet.
 
 ## Location
@@ -14,7 +14,7 @@ permission. Skills are proposed by the Skillsmith and used only after a human me
     evals/cases.json         Two or three evaluation cases
 ```
 
-Proposals are written under `.github/forge/skills/_proposed/<name>/` in the Skillsmith's working copy and reach the
+Proposals are written under `.github/forge/skills/_proposed/<name>/` in the Skilltron's working copy and reach the
 engine only through a draft pull request.
 
 ## Format
@@ -45,7 +45,7 @@ fields are the engine's own and are neutral.
 | `agents` | yes | The agents that may load it: a subset of `ba`, `planner`, `coder`, `reviewer` |
 | `scope` | yes | `any`, or one target as `owner/name` |
 | `version` | yes | Integer, raised by every change |
-| `origin` | yes | `generated` (the Skillsmith) or `manual` (a person) |
+| `origin` | yes | `generated` (the Skilltron) or `manual` (a person) |
 | `source_runs` | no | The workflow run ids the pattern was drawn from |
 
 ## Refused
