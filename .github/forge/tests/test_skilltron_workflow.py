@@ -115,7 +115,7 @@ class Stage(unittest.TestCase):
         git(self.repo, "add", "-A")
         git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
 
-    def propose(self, name, version=1, origin="generated"):
+    def propose(self, name, version=1, origin="generated", extra=None):
         base, work = f"{self.dir}/base", f"{self.dir}/work"
         shutil.copytree(self.repo, base, ignore=shutil.ignore_patterns(".git"))
         shutil.copytree(base, work)
@@ -125,8 +125,14 @@ class Stage(unittest.TestCase):
             f.write(SKILL.format(name=name, version=version, origin=origin))
         with open(f"{d}/evals/cases.json", "w") as f:
             f.write(EVALS)
+        if extra:
+            os.makedirs(os.path.dirname(f"{work}/{extra}"), exist_ok=True)
+            with open(f"{work}/{extra}", "w") as f:
+                f.write("x\n")
         patch, names = f"{self.dir}/changes.patch", f"{self.dir}/names.txt"
         collect_changes.collect(base, work, patch, names)
+        if extra:       # a names.txt that hides the extra file: only the patch shows it
+            return patch
         with open(names) as f, open(patch, "rb") as p:
             self.assertEqual(deliver_skill.check_changes(f.read().split("\n"), p.read()), name)
         return patch
@@ -152,6 +158,17 @@ class Stage(unittest.TestCase):
         deliver_skill.stage(self.repo, "react-test-conventions", self.propose("react-test-conventions", version=2))
         with open(f"{self.repo}/.github/forge/skills/react-test-conventions/SKILL.md") as f:
             self.assertIn("version: 2", f.read())
+
+    def test_a_patch_with_other_files_is_refused(self):
+        for extra in (".github/forge/claude/extra.py", ".github/forge/skills/index.json.bak",
+                      ".github/forge/skills/_proposed/one/run.sh"):
+            with self.subTest(extra):
+                shutil.rmtree(f"{self.dir}/base", True)
+                shutil.rmtree(f"{self.dir}/work", True)
+                git(self.repo, "reset", "-q", "--hard")
+                git(self.repo, "clean", "-qfdx")
+                with self.assertRaises(deliver_skill.Refused):
+                    deliver_skill.stage(self.repo, "one", self.propose("one", extra=extra))
 
     def test_only_generated_proposals(self):
         with self.assertRaises(deliver_skill.Refused):

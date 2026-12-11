@@ -88,6 +88,13 @@ def stage(repo: str, name: str, patch_path: str) -> dict:
     skills = f"{repo}/.github/forge/skills"
     proposed = f"{skills}/_proposed/{name}"
     run("git", "apply", "--index", "--whitespace=nowarn", "-p2", os.path.abspath(patch_path), cwd=repo)
+    # names.txt was checked, but the patch is applied whole: what it staged must be the same two files.
+    staged = subprocess.run(["git", "diff", "--cached", "--name-only", "-z"], cwd=repo, check=True,
+                            capture_output=True).stdout.decode("utf-8", "surrogateescape").split("\0")
+    expected = {f".github/forge/skills/_proposed/{name}/SKILL.md",
+                f".github/forge/skills/_proposed/{name}/evals/cases.json"}
+    if {n for n in staged if n} != expected:
+        raise Refused("The change touches files other than the proposal's SKILL.md and evals/cases.json")
     reasons = validate_skill.validate(proposed, skills)
     with open(f"{proposed}/SKILL.md", encoding="utf-8") as f:
         fields, _, _ = validate_skill.parse_frontmatter(f.read())
