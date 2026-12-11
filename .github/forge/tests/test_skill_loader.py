@@ -26,7 +26,7 @@ origin: manual
 
 1. Do the thing.
 """
-EVALS = [{"fixture": "a", "checks": ["x"]}, {"fixture": "b", "checks": ["y"]}]
+EVALS = [{"fixture": "a", "checks": ["status is done"]}, {"fixture": "b", "checks": ["changed nothing"]}]
 
 
 class Loader(unittest.TestCase):

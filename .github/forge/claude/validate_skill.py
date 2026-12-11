@@ -163,6 +163,10 @@ def check_files(skill_dir: str) -> list:
     return reasons
 
 
+# The deterministic checks eval_skill.py can score (skill spec, "Evaluation cases").
+CHECK = re.compile(r"status is [a-z-]+|changed nothing|changed (only )?[A-Za-z0-9._/-]+|(does not )?mention [^\n]{1,80}")
+
+
 def check_evals(raw: bytes) -> list:
     if len(raw) > MAX_EVALS_BYTES:
         return [f"evals/cases.json larger than {MAX_EVALS_BYTES // 1024} KB"]
@@ -182,6 +186,10 @@ def check_evals(raw: bytes) -> list:
                   and all(isinstance(c, str) and c.strip() for c in case["checks"]))
             if not ok:
                 reasons.append(f"evals case {i + 1}: needs exactly a non-empty fixture and a non-empty list of checks")
+            else:
+                bad = [c for c in case["checks"] if not CHECK.fullmatch(c.strip())]
+                if bad:
+                    reasons.append(f"evals case {i + 1}: checks must use the check grammar of the skill spec: {bad[0][:60]!r}")
     return reasons + check_text(text, "evals/cases.json")
 
 

@@ -3,7 +3,8 @@
 A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
 permission. Skills are proposed by the Skilltron and used only after a human merges them
 ([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Built so far: the validator, the loader with one
-hand-written seed skill, the Skilltron and its workflow. The evaluation job is not built yet.
+hand-written seed skill, the Skilltron and its workflow, and the evaluation checks and scorer. The job that runs the
+fixtures on the sandbox is not built yet.
 
 ## Location
 
@@ -74,18 +75,32 @@ The body is data to the prompt like a spec: where it disagrees with the runtime 
 
 ## Evaluation cases
 
-`evals/cases.json` holds two or three cases. Each names a fixture request on the sandbox repository and deterministic
-checks on the agent's result (status, paths changed, a finding present or absent). The evaluation runs the agent with
-and without the skill and puts both outcomes in the pull request.
+`evals/cases.json` holds two or three cases. It is required for `origin: generated` and optional for a hand-written
+skill. Each case names a fixture request on the sandbox repository and deterministic checks on the agent's result.
 
 ```json
 [
-  {"fixture": "sandbox issue: add a button", "checks": ["status is ready-for-review", "a test file changed"]},
-  {"fixture": "sandbox issue: rename a prop", "checks": ["status is ready-for-review"]}
+  {"fixture": "sandbox issue: add a button", "checks": ["status is ready-for-review", "changed frontend/src"]},
+  {"fixture": "sandbox issue: rename a prop", "checks": ["status is ready-for-review", "does not mention snapshot"]}
 ]
 ```
 
-A case has exactly these two keys. The file is at most 16 KB and follows the same text rules as `SKILL.md`.
+A case has exactly these two keys. The file is at most 16 KB and follows the same text rules as `SKILL.md`. Each check
+uses one of these forms, and the validator refuses anything else:
+
+| Check | Passes when |
+| --- | --- |
+| `status is <status>` | the result's YAML `status` is that value |
+| `changed nothing` | no path changed |
+| `changed <path>` | at least one changed path is `<path>` or under it |
+| `changed only <path>` | every changed path is `<path>` or under it |
+| `mention <text>` | the result contains the text, case ignored |
+| `does not mention <text>` | it does not |
+
+`eval_skill.py` scores them with no model: `check` scores one run's `result.md` and `names.txt` against one case, and
+`report` writes the Markdown table, with the skill and without it, that goes in the skill's pull request. Each run is
+the agent job's `result.md` and `names.txt` for the case's fixture, once with `FORGE_SKILLS` on and once off. The job
+that runs the fixtures on the sandbox is not built yet: it needs fixture requests there.
 
 ## Index
 
