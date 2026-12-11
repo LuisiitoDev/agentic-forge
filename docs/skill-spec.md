@@ -50,14 +50,15 @@ fields are the engine's own and are neutral.
 
 ## Refused
 
-The validator refuses a skill, and the delivery publishes nothing, when any of these holds:
+The validator, `.github/forge/claude/validate_skill.py`, refuses a skill, and the delivery publishes nothing, when any
+of these holds. Run it as `validate_skill.py <skill-dir> [<skills-root>]`; it prints one reason per line and exits 1.
 
-- A frontmatter key not in the table above. In particular `allowed-tools`, a model, a domain, a path or a limit: a skill
+- Frontmatter that is not plain `key: value` lines (lists in `[a, b]` form), or a key not in the table above. In particular `allowed-tools`, a model, a domain, a path or a limit: a skill
   never changes what an agent may do.
 - A file other than `SKILL.md` and `evals/cases.json`, a symlink, or an executable file. Skills carry no scripts.
 - `SKILL.md` larger than 8 KB.
 - A credential or an invisible or bidirectional character (`guard.find_secrets`, `guard.has_invisible`).
-- A link, an image or HTML.
+- A link, an image, HTML or an HTML comment, in `SKILL.md` or in the evaluation cases.
 - Text that tells the agent to call GitHub, push, merge, approve, add a label, read the environment or contact a host:
   the same rules as the [agent spec](agent-spec.md#rules).
 - A `name` that already exists, unless the proposal raises its `version`.
@@ -75,6 +76,15 @@ The body is data to the prompt like a spec: where it disagrees with the runtime 
 `evals/cases.json` holds two or three cases. Each names a fixture request on the sandbox repository and deterministic
 checks on the agent's result (status, paths changed, a finding present or absent). The evaluation runs the agent with
 and without the skill and puts both outcomes in the pull request.
+
+```json
+[
+  {"fixture": "sandbox issue: add a button", "checks": ["status is ready-for-review", "a test file changed"]},
+  {"fixture": "sandbox issue: rename a prop", "checks": ["status is ready-for-review"]}
+]
+```
+
+A case has exactly these two keys. The file is at most 16 KB and follows the same text rules as `SKILL.md`.
 
 ## Loading
 
