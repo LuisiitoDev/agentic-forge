@@ -1,7 +1,8 @@
 name: forge-dashboard
 
 # Publishes the status page in site/ to GitHub Pages. The data (site/data/runs.json) is rebuilt from the
-# Actions runs of the forge-*-claude workflows. No model runs here.
+# Actions runs of the forge-*-claude workflows, and the engine map (site/data/map.json) from the engine's files on
+# the deployed commit: agents, skills, MCP servers and workflows. No model runs here.
 #
 # Requires: Settings > Pages > Source = "GitHub Actions".
 
@@ -10,7 +11,8 @@ on:
     - cron: "*/15 * * * *"
   push:
     branches: [main]
-    paths: ["site/**", ".github/forge/dashboard/**", ".github/workflows/forge-dashboard.yml"]
+    paths: ["site/**", ".github/forge/dashboard/**", ".github/forge/agents/**", ".github/forge/skills/**",
+            ".github/forge/claude/**", ".github/actions/**", ".github/workflows/**"]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +38,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 .github/forge/dashboard/build_status.py site/data/runs.json
+      - name: Build map.json
+        run: python3 .github/forge/dashboard/build_map.py . site/data/map.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

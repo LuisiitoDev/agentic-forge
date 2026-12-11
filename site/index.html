@@ -76,6 +76,36 @@
   }
   .error { color: var(--bad); }
 
+
+  /* Mapa del motor */
+  .map { margin-top: 56px; }
+  .map-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .flow-label { font-size: 12px; letter-spacing: .2em; color: var(--faint); width: 100%; }
+  .node {
+    padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge); font-size: 13px;
+    background: linear-gradient(180deg, rgba(36, 27, 18, .94), rgba(16, 13, 9, .96));
+  }
+  .node.human { border-color: var(--wait); color: var(--wait); }
+  .node.check { border-style: dashed; color: var(--muted); }
+  .arrow { color: var(--accent); }
+  .subhead { font: 600 12px Cinzel, serif; letter-spacing: .3em; color: var(--muted); margin: 28px 0 12px; }
+  .agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .agent { padding: 16px; border-radius: 14px; border: 1px solid var(--edge);
+    background: linear-gradient(180deg, rgba(36, 27, 18, .94), rgba(16, 13, 9, .96)); }
+  .agent h3 { margin: 0; font-size: 15px; color: var(--title); display: flex; justify-content: space-between; gap: 8px; }
+  .agent h3 small { font-weight: 500; color: var(--accent); font-size: 12px; }
+  .kv { font-size: 12px; color: var(--faint); margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--edge); color: var(--text); }
+  .chip.skill { border-color: var(--ok); color: var(--ok); }
+  .chip.none { color: var(--dim); border-style: dashed; }
+  .rows { display: grid; gap: 8px; }
+  .row { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--edge); background: rgba(20, 16, 11, .7); font-size: 13px; }
+  .row b { color: var(--title); }
+  .row .meta { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .row.off b { color: var(--dim); }
+
   footer { margin-top: 56px; text-align: center; font-size: 12px; letter-spacing: .2em; color: var(--dim); }
 
   @media (max-width: 720px) {
@@ -103,6 +133,36 @@
       <div class="hint">Se actualiza cada minuto</div>
     </div>
     <div class="cards" id="list"><div class="empty">Cargando…</div></div>
+  </section>
+
+  <section class="map" aria-labelledby="map-title">
+    <div class="map-head">
+      <div class="section-title" id="map-title">MAPA DEL MOTOR</div>
+      <div class="hint" id="map-updated">Cargando…</div>
+    </div>
+    <div class="flow" aria-label="Flujo de una petición">
+      <div class="flow-label">PETICIÓN</div>
+      <span class="node">Issue <code>forge</code></span><span class="arrow">→</span>
+      <span class="node">Intake</span><span class="arrow">→</span>
+      <span class="node">Orquestador</span><span class="arrow">→</span>
+      <span class="node">BA</span><span class="arrow">→</span>
+      <span class="node">Planner</span><span class="arrow">→</span>
+      <span class="node human">Aprobación humana</span><span class="arrow">→</span>
+      <span class="node">Coder</span><span class="arrow">→</span>
+      <span class="node">Reviewer</span><span class="arrow">→</span>
+      <span class="node human">Merge humano</span>
+    </div>
+    <div class="flow" aria-label="Flujo de una skill">
+      <div class="flow-label">SKILLS (ADR-0050)</div>
+      <span class="node">Resultados del bot</span><span class="arrow">→</span>
+      <span class="node">Skilltron</span><span class="arrow">→</span>
+      <span class="node check">validate_skill</span><span class="arrow">→</span>
+      <span class="node">PR draft</span><span class="arrow">→</span>
+      <span class="node human">Merge humano</span><span class="arrow">→</span>
+      <span class="node check">index.json</span><span class="arrow">→</span>
+      <span class="node">Prompt de cada agente</span>
+    </div>
+    <div id="map"><div class="empty">Cargando…</div></div>
   </section>
 
   <footer>GITHUB ACTIONS · CLAUDE CODE · HUMAN APPROVAL</footer>
@@ -173,7 +233,51 @@
       el.textContent = "Error al cargar";
     }
   }
+  const LEVEL = { haiku: "Haiku", sonnet: "Sonnet", opus: "Opus" };
+  const chips = (items, cls = "") => items.length
+    ? `<div class="chips">${items.map(i => `<span class="chip ${cls}">${esc(i)}</span>`).join("")}</div>`
+    : '<div class="chips"><span class="chip none">ninguna</span></div>';
+
+  function renderMap(m) {
+    const agents = (m.agents || []).map(a => `<div class="agent">
+        <h3>${esc(a.id === "ba" ? "BA" : a.id.charAt(0).toUpperCase() + a.id.slice(1))}<small>${esc(LEVEL[a.model] || a.model || "")}</small></h3>
+        <div class="kv">Herramientas</div>${chips(a.tools)}
+        <div class="kv">Red permitida</div>${chips(a.network)}
+        <div class="kv">Skills</div>${chips(a.skills, "skill")}
+        <div class="kv">${a.turns ?? "?"} turnos · ${a.writes ? "propone cambios (patch)" : "solo lee"}</div>
+      </div>`).join("");
+    const skills = (m.skills || []).length ? m.skills.map(s => `<div class="row ${s.enabled && s.valid ? "" : "off"}">
+        <b>${esc(s.name)}</b> v${esc(s.version)} · ${esc(s.origin)} · ${s.enabled ? (s.valid ? "activa" : "inválida") : "desactivada"}
+        <div class="meta">${esc(s.description)}</div>
+        <div class="meta">Agentes: ${esc((s.agents || []).join(", "))} · Alcance: ${esc(s.scope)} · Evals: ${s.evals ? "sí" : "no"}${s.problem ? " · " + esc(s.problem) : ""}</div>
+      </div>`).join("") : '<div class="empty">Todavía no hay skills.</div>';
+    const servers = (m.mcp && m.mcp.servers) || [];
+    const mcp = servers.length ? servers.map(s => `<div class="row"><b>${esc(s.name)}</b><div class="meta">${esc(s.file)}</div></div>`).join("")
+      : `<div class="row off"><b>Ningún servidor MCP configurado</b><div class="meta">Los agentes leen la petición desde archivos y no reciben servidores MCP (ADR-0025 retiró ADR-0013).${(m.mcp && m.mcp.files || []).length ? " Referencias: " + esc(m.mcp.files.join(", ")) : ""}</div></div>`;
+    const wfs = (m.workflows || []).map(w => `<div class="row"><b>${esc(w.name)}</b><div class="meta">${esc(w.summary)}</div></div>`).join("");
+    document.getElementById("map").innerHTML =
+      `<div class="subhead">AGENTES</div><div class="agents">${agents}</div>` +
+      `<div class="subhead">SKILLS</div><div class="rows">${skills}</div>` +
+      `<div class="subhead">MCP</div><div class="rows">${mcp}</div>` +
+      `<div class="subhead">WORKFLOWS</div><div class="rows">${wfs}</div>`;
+  }
+
+  async function loadMap() {
+    const el = document.getElementById("map-updated");
+    try {
+      const res = await fetch("data/map.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(res.status);
+      const m = await res.json();
+      renderMap(m);
+      el.textContent = (m.generated ? `Generado ${ago(m.generated)}` : "Desde main") + (m.commit ? ` · ${m.commit.slice(0, 7)}` : "");
+    } catch (e) {
+      document.getElementById("map").innerHTML = '<div class="error">No se pudo cargar data/map.json</div>';
+      el.textContent = "Error al cargar";
+    }
+  }
+
   load();
+  loadMap();
   setInterval(load, 60000);
 </script>
 </body>
