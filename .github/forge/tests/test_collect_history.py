@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of collect_history.py, the Skillsmith's input (ADR-0050): only the engine bot's results, cleaned and bounded.
+"""Tests of collect_history.py, the Skilltron's input (ADR-0050): only the engine bot's results, cleaned and bounded.
 A fake stands in for gh; no network."""
 import json
 import os

@@ -235,14 +235,14 @@ class ConfigureTests(unittest.TestCase):
         self.assertNotIn("api.github.com", d["coder"])
         self.assertIn("api.github.com", d["reviewer"])        # only the Reviewer reads CI and alerts
 
-    def test_the_skillsmith_writes_files_and_reaches_only_the_model(self):
+    def test_the_skilltron_writes_files_and_reaches_only_the_model(self):
         """ADR-0050: edit tools, no shell, no GitHub, the Anthropic API only."""
-        r, v = self.run_for("skillsmith")
+        r, v = self.run_for("skilltron")
         self.assertEqual(r.returncode, 0)
         self.assertEqual(v["tools"], "Read,Grep,Glob,Edit,Write")
         self.assertEqual(v["domains"], "api.anthropic.com")
         self.assertEqual(v["writer"], "true")
-        with open(f"{ROOT}/.github/forge/agents/skillsmith.md") as f:
+        with open(f"{ROOT}/.github/forge/agents/skilltron.md") as f:
             spec = f.read()
         self.assertIn(f"max_turns: {v['turns']}", spec)
         self.assertIn("write_paths: [.github/forge/skills/_proposed/]", spec)

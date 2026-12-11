@@ -1,9 +1,9 @@
 # Skill spec
 
 A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
-permission. Skills are proposed by the Skillsmith and used only after a human merges them
+permission. Skills are proposed by the Skilltron and used only after a human merges them
 ([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Built so far: the validator, the loader with one
-hand-written seed skill, and the Skillsmith's spec, configuration and input collector. Its workflow is not built yet.
+hand-written seed skill, and the Skilltron's spec, configuration and input collector. Its workflow is not built yet.
 
 ## Location
 
@@ -105,7 +105,7 @@ and names the skills it read, with their versions, in its result's body under a 
 
 ## Proposing
 
-The Skillsmith ([spec](../.github/forge/agents/skillsmith.md)) reads three files that `collect_history.py` writes
+The Skilltron ([spec](../.github/forge/agents/skilltron.md)) reads three files that `collect_history.py` writes
 before it starts, so the agent needs no GitHub token:
 
 - `results.md`: only the engine bot's `## <Agent> result:` comments and reviews from the issues and pull requests a
