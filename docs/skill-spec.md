@@ -1,0 +1,88 @@
+# Skill spec
+
+A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
+permission. Skills are proposed by the Skillsmith and used only after a human merges them
+([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Nothing here is built yet.
+
+## Location
+
+```
+.github/forge/skills/
+  index.json                 The skills the engine may load, with `enabled` per skill
+  <name>/
+    SKILL.md                 The skill
+    evals/cases.json         Two or three evaluation cases
+```
+
+Proposals are written under `.github/forge/skills/_proposed/<name>/` in the Skillsmith's working copy and reach the
+engine only through a draft pull request.
+
+## Format
+
+```markdown
+---
+name: react-test-conventions
+description: How to add or change tests in a Vite and React target that uses Vitest and Testing Library
+agents: [coder, reviewer]
+scope: LuisiitoDev/multiverse-explorer
+version: 1
+origin: generated
+source_runs: [1234567890, 1234567999]
+---
+
+# React test conventions
+
+<when it applies, what to do, in steps; what not to do>
+```
+
+The frontmatter keeps the Claude Code skill format (`name`, `description`) so the file also works locally. The other
+fields are the engine's own and are neutral.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | Lowercase letters, digits and hyphens, at most 64 characters; the directory name |
+| `description` | yes | One line: what it is for and when it applies. Shown to the agent in the index |
+| `agents` | yes | The agents that may load it: a subset of `ba`, `planner`, `coder`, `reviewer` |
+| `scope` | yes | `any`, or one target as `owner/name` |
+| `version` | yes | Integer, raised by every change |
+| `origin` | yes | `generated` (the Skillsmith) or `manual` (a person) |
+| `source_runs` | no | The workflow run ids the pattern was drawn from |
+
+## Refused
+
+The validator refuses a skill, and the delivery publishes nothing, when any of these holds:
+
+- A frontmatter key not in the table above. In particular `allowed-tools`, a model, a domain, a path or a limit: a skill
+  never changes what an agent may do.
+- A file other than `SKILL.md` and `evals/cases.json`, a symlink, or an executable file. Skills carry no scripts.
+- `SKILL.md` larger than 8 KB.
+- A credential or an invisible or bidirectional character (`guard.find_secrets`, `guard.has_invisible`).
+- A link, an image or HTML.
+- Text that tells the agent to call GitHub, push, merge, approve, add a label, read the environment or contact a host:
+  the same rules as the [agent spec](agent-spec.md#rules).
+- A `name` that already exists, unless the proposal raises its `version`.
+
+## Body
+
+1. **When it applies**, in one or two sentences.
+2. **Procedure**: ordered steps, describing actions, never provider tools.
+3. **What not to do.**
+
+The body is data to the prompt like a spec: where it disagrees with the runtime context or the agent's spec, they win.
+
+## Evaluation cases
+
+`evals/cases.json` holds two or three cases. Each names a fixture request on the sandbox repository and deterministic
+checks on the agent's result (status, paths changed, a finding present or absent). The evaluation runs the agent with
+and without the skill and puts both outcomes in the pull request.
+
+## Loading
+
+`build_prompt.py` appends "Playbooks you may use": the `name` and `description` of every enabled skill whose `agents`
+contains the agent and whose `scope` is `any` or the target. The agent reads the full `SKILL.md` from the engine
+checkout when it applies, and lists the skills it read, with their versions, in its result.
+
+## Rollback
+
+Revert the skill's pull request, or set `enabled: false` in `index.json`. The repository variable `FORGE_SKILLS=off`
+disables every skill.

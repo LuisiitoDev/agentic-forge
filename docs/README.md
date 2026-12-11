@@ -24,6 +24,7 @@ request is visible on the [status page](https://luisiitodev.github.io/agentic-fo
 | 10 | [First run from a browser](first-run-mobile.md) | What is the shortest path to a first run, without a terminal? |
 | 11 | [Intake spec](intake-spec.md) | What exactly does the intake workflow accept and forward? |
 | 12 | [Layering of the .NET solution](architecture/layering.md) | Which project may reference which, and why? |
+| 13 | [Skill spec](skill-spec.md) | What is a skill the engine may load, and what is refused? |
 
 The diagrams and the architecture (components, roles, labels, workflows, models, defenses, result protocol, status
 page) are in the [root README](../README.md).
@@ -47,6 +48,7 @@ What the engine does today. Read these first.
 | Cut-over to the layered .NET app one component per PR; the JSON result protocol comes first; ADR-0044 and ADR-0045 are dropped | Proposed ([ADR-0046](decisions/0046-cut-over-strategy-and-json-result-protocol.md)); needs owner acceptance. Supersedes ADR-0044 and ADR-0045 |
 | The agents' result is a JSON block, validated once at delivery; the comment is rebuilt with an engine-written YAML fence for the legacy readers and the JSON fence for the layered app; the plan commit is bound to the approval | Proposed ([ADR-0047](decisions/0047-json-result-protocol.md)); needs owner acceptance. Implements ADR-0046 decision 4 |
 | The Reviewer is bound to the plan commit by descent through the engine's own commits (approval keeps strict equality); fail closed | Proposed ([ADR-0048](decisions/0048-reviewer-binds-to-plan-commit-by-descent.md)); needs owner acceptance. Clarifies ADR-0047 decision 7 |
+| The engine proposes its own skills: a Skillsmith agent drafts them from trusted results, the deliver job opens a draft pull request in the engine, and a human merge is the approval; skills never change an agent's tools, network or paths | Proposed ([ADR-0050](decisions/0050-self-generated-skills.md)); needs owner acceptance. Nothing built |
 | Provider-neutral agent spec | Accepted ([ADR-0003](decisions/0003-neutral-agent-spec.md)) |
 | Target access via GitHub App, untrusted config | Proposed ([ADR-0006](decisions/0006-target-access-and-config.md)) |
 | Approval = human with write access | Accepted ([ADR-0011](decisions/0011-approval-by-write-access.md)). Supersedes ADR-0008 (CODEOWNERS) |
