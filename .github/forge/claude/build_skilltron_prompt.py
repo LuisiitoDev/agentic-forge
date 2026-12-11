@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the Skillsmith's prompt (ADR-0050): how it is run, its neutral spec, and where its inputs are.
+"""Builds the Skilltron's prompt (ADR-0050): how it is run, its neutral spec, and where its inputs are.
 
-Usage: build_skillsmith_prompt.py > prompt.md
+Usage: build_skilltron_prompt.py > prompt.md
 Env:   ENGINE_DIR (default: engine), TARGET, HISTORY_DIR (default: history)
 """
 import os
@@ -37,11 +37,11 @@ def build(env) -> str:
     target = env["TARGET"]
     if not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", target):
         raise ValueError("bad TARGET")
-    with open(f"{engine}/.github/forge/agents/skillsmith.md", encoding="utf-8") as f:
+    with open(f"{engine}/.github/forge/agents/skilltron.md", encoding="utf-8") as f:
         spec = strip_frontmatter(f.read())
     return (RUNTIME.format(target=target, history=history, engine=engine) + spec +
             "\n## Delivery override (this workflow)\n\n"
-            "Your **final message** is your result and nothing else: the `## Skillsmith result: <status>` heading as "
+            "Your **final message** is your result and nothing else: the `## Skilltron result: <status>` heading as "
             "its first line, then the YAML block and the body.\n")
 
 

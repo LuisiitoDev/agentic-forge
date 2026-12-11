@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delivery job of the Skillsmith (ADR-0050): validates its result and its proposal, and opens a draft pull request
+"""Delivery job of the Skilltron (ADR-0050): validates its result and its proposal, and opens a draft pull request
 in the engine repository. It never merges: a person's merge is the approval.
 
 Env: ART          dir with result.md, changes.patch, names.txt (default: artifacts)
@@ -20,7 +20,7 @@ import validate_skill  # noqa: E402
 from guard import find_secrets, neutralize_result  # noqa: E402
 from validate_changes import _BAD_MODE  # noqa: E402
 
-HEADING = re.compile(r"## Skillsmith result: (proposed|none|blocked)")
+HEADING = re.compile(r"## Skilltron result: (proposed|none|blocked)")
 NAME_PATH = re.compile(r"\.github/forge/skills/_proposed/([a-z0-9]+(?:-[a-z0-9]+)*)/(SKILL\.md|evals/cases\.json)")
 MAX_RESULT_BYTES = 60000
 MAX_PATCH_BYTES = 64 * 1024
@@ -47,7 +47,7 @@ def check_result(text: str, literals=()):
     first = text.split("\n", 1)[0]
     m = HEADING.fullmatch(first)
     if not m:
-        raise Refused("The result does not start with '## Skillsmith result: <proposed|none|blocked>'")
+        raise Refused("The result does not start with '## Skilltron result: <proposed|none|blocked>'")
     if len(text.encode("utf-8")) > MAX_RESULT_BYTES:
         raise Refused("The result is too long")
     leaked = find_secrets(text, literals)
@@ -123,7 +123,7 @@ def stage(repo: str, name: str, patch_path: str) -> dict:
 
 
 def pr_body(result: str, target: str, fields: dict) -> str:
-    return (f"Skill `{fields['name']}` version {fields['version']}, proposed by the Skillsmith from the engine's results "
+    return (f"Skill `{fields['name']}` version {fields['version']}, proposed by the Skilltron from the engine's results "
             f"in `{target}` (source runs: {fields.get('source_runs', 'not given')}).\n\n"
             "Merging this pull request is the approval: the skill is offered to the agents it names from their next "
             "run. Close it to reject it. To turn the skill off later, set `enabled` to false in the index, or set the "
@@ -139,7 +139,7 @@ def deliver(env) -> str:
     with open(f"{art}/result.md", encoding="utf-8") as f:
         status, result = check_result(f.read(), [env.get("GH_TOKEN", "")])
     if status != "proposed":
-        return f"The Skillsmith proposed nothing ({status}).\n\n{result}"
+        return f"The Skilltron proposed nothing ({status}).\n\n{result}"
     with open(f"{art}/names.txt", encoding="utf-8", errors="surrogateescape") as f:
         names = f.read().split("\n")
     with open(f"{art}/changes.patch", "rb") as f:
@@ -163,7 +163,7 @@ def deliver(env) -> str:
         f.write(pr_body(result, target, fields))
     url = run("gh", "pr", "create", "--repo", repository, "--draft", "--base", default, "--head", branch,
               "--title", f"[forge] skill: {name} version {fields['version']}", "--body-file", body_path).strip()
-    return f"The Skillsmith proposed `{name}` version {fields['version']}: {url}\n"
+    return f"The Skilltron proposed `{name}` version {fields['version']}: {url}\n"
 
 
 def main() -> int:

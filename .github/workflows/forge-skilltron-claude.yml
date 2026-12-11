@@ -1,5 +1,5 @@
-name: forge-skillsmith-claude
-# The Skillsmith (ADR-0050): reads the engine's own results from chosen requests in one target and proposes at most
+name: forge-skilltron-claude
+# The Skilltron (ADR-0050): reads the engine's own results from chosen requests in one target and proposes at most
 # one skill, as a draft pull request in this repository. Started by hand. A person's merge is the approval.
 #   agent job   collects the results with a read-only token, runs Claude with no GitHub access, and collects the files.
 #   deliver job validates the proposal and opens the draft pull request. Only it can write, and only to this repository.
@@ -26,9 +26,9 @@ on:
         default: ""
 permissions: {}
 concurrency:
-  group: forge-skillsmith
+  group: forge-skilltron
   cancel-in-progress: false
-run-name: "forge-skillsmith-claude ${{ inputs.target }}"
+run-name: "forge-skilltron-claude ${{ inputs.target }}"
 
 jobs:
   agent:
@@ -47,7 +47,7 @@ jobs:
       - name: Configure the agent
         id: cfg
         env:
-          AGENT: skillsmith
+          AGENT: skilltron
         run: python3 engine/.github/forge/claude/configure_agent.py
 
       - name: Derive the target owner
@@ -81,8 +81,8 @@ jobs:
       - name: Choose the model
         id: model
         env:
-          AGENT: skillsmith
-          FORGE_MODEL_SKILLSMITH: ${{ vars.FORGE_MODEL_SKILLSMITH }}
+          AGENT: skilltron
+          FORGE_MODEL_SKILLTRON: ${{ vars.FORGE_MODEL_SKILLTRON }}
         run: python3 engine/.github/forge/claude/choose_model.py
 
       - name: Build the prompt
@@ -90,7 +90,7 @@ jobs:
           TARGET: ${{ inputs.target }}
           ENGINE_DIR: engine
           HISTORY_DIR: history
-        run: python3 engine/.github/forge/claude/build_skillsmith_prompt.py > prompt.md
+        run: python3 engine/.github/forge/claude/build_skilltron_prompt.py > prompt.md
 
       # A pristine copy of the engine, to tell what the agent wrote without trusting engine/.git.
       - name: Snapshot the engine
@@ -118,7 +118,7 @@ jobs:
       - name: Upload the result
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: skillsmith-result
+          name: skilltron-result
           path: artifacts
           retention-days: 7
 
@@ -158,7 +158,7 @@ jobs:
       - name: Download the result
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: skillsmith-result
+          name: skilltron-result
           path: artifacts
 
       - name: Deliver

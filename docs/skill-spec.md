@@ -3,7 +3,7 @@
 A skill is a playbook an agent reads when it applies: how to do one recurring kind of work well. It is not a
 permission. Skills are proposed by the Skilltron and used only after a human merges them
 ([ADR-0050](decisions/0050-self-generated-skills.md), Proposed). Built so far: the validator, the loader with one
-hand-written seed skill, the Skillsmith and its workflow. The evaluation job is not built yet.
+hand-written seed skill, the Skilltron and its workflow. The evaluation job is not built yet.
 
 ## Location
 
@@ -115,17 +115,17 @@ before it starts, so the agent needs no GitHub token:
 
 Its configuration is read, search and edit, no shell, and the Anthropic API only. It writes at most one proposal.
 
-## Running the Skillsmith
+## Running the Skilltron
 
-Run `forge-skillsmith-claude` by hand (Actions, Run workflow) with the target and the issue or pull request numbers to
-learn from. The agent job collects their results with a read-only token and runs the Skillsmith with no GitHub
+Run `forge-skilltron-claude` by hand (Actions, Run workflow) with the target and the issue or pull request numbers to
+learn from. The agent job collects their results with a read-only token and runs the Skilltron with no GitHub
 access. The deliver job checks the result and the proposal (one proposal, only its `SKILL.md` and `evals/cases.json`,
 `origin: generated`, the validator above, a higher `version` for an existing skill), moves it to
 `.github/forge/skills/<name>/`, enables it in the index and opens a **draft** pull request on `forge/skill/<name>`. A
 result of `none` or `blocked` publishes nothing; it is shown in the run summary.
 
 Setup: the engine's GitHub App must be installed on this repository too, with contents and pull requests write, since
-the deliver job's token is scoped to it. `FORGE_MODEL_SKILLSMITH` pins the model (default sonnet).
+the deliver job's token is scoped to it. `FORGE_MODEL_SKILLTRON` pins the model (default sonnet).
 
 ## Rollback
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of the Skillsmith's workflow and scripts (ADR-0050): its prompt, its model, and the delivery that validates a
+"""Tests of the Skilltron's workflow and scripts (ADR-0050): its prompt, its model, and the delivery that validates a
 proposal and stages it for a draft pull request. No GitHub, no network."""
 import json
 import os
@@ -15,9 +15,9 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 CLAUDE = os.path.join(ROOT, ".github", "forge", "claude")
-WORKFLOW = os.path.join(ROOT, ".github", "workflows", "forge-skillsmith-claude.yml")
+WORKFLOW = os.path.join(ROOT, ".github", "workflows", "forge-skilltron-claude.yml")
 sys.path.insert(0, CLAUDE)
-import build_skillsmith_prompt  # noqa: E402
+import build_skilltron_prompt  # noqa: E402
 import choose_model  # noqa: E402
 import collect_changes  # noqa: E402
 import deliver_skill  # noqa: E402
@@ -40,7 +40,7 @@ source_runs: [11, 12]
 1. Do the thing.
 """
 EVALS = '[{"fixture": "a", "checks": ["x"]}, {"fixture": "b", "checks": ["y"]}]\n'
-RESULT = "## Skillsmith result: proposed\n\n```yaml\nstatus: proposed\nskill: one\nversion: 1\n```\n\n### Pattern\n\nSeen twice.\n"
+RESULT = "## Skilltron result: proposed\n\n```yaml\nstatus: proposed\nskill: one\nversion: 1\n```\n\n### Pattern\n\nSeen twice.\n"
 
 
 def git(cwd, *args):
@@ -49,14 +49,14 @@ def git(cwd, *args):
 
 class Model(unittest.TestCase):
     def test_sonnet_unless_pinned(self):
-        self.assertEqual(choose_model.choose("skillsmith", "", "", {}), "sonnet")
-        self.assertEqual(choose_model.choose("skillsmith", "", "", {"FORGE_MODEL_SKILLSMITH": "opus"}), "opus")
+        self.assertEqual(choose_model.choose("skilltron", "", "", {}), "sonnet")
+        self.assertEqual(choose_model.choose("skilltron", "", "", {"FORGE_MODEL_SKILLTRON": "opus"}), "opus")
 
 
 class Prompt(unittest.TestCase):
     def test_spec_without_frontmatter_and_the_inputs(self):
-        out = build_skillsmith_prompt.build({"ENGINE_DIR": ROOT, "TARGET": "o/r"})
-        self.assertIn("# Skillsmith", out)
+        out = build_skilltron_prompt.build({"ENGINE_DIR": ROOT, "TARGET": "o/r"})
+        self.assertIn("# Skilltron", out)
         self.assertNotIn("write_paths:", out)
         self.assertIn("history/results.md", out)
         self.assertIn(f"{ROOT}/.github/forge/skills/_proposed/<name>/", out)
@@ -64,7 +64,7 @@ class Prompt(unittest.TestCase):
 
     def test_bad_target(self):
         with self.assertRaises(ValueError):
-            build_skillsmith_prompt.build({"ENGINE_DIR": ROOT, "TARGET": "o/r\nx"})
+            build_skilltron_prompt.build({"ENGINE_DIR": ROOT, "TARGET": "o/r\nx"})
 
 
 class Result(unittest.TestCase):
@@ -75,7 +75,7 @@ class Result(unittest.TestCase):
         self.assertNotIn("@someone", text)
 
     def test_refused(self):
-        for bad in ("## Coder result: done\n", "## Skillsmith result: merged\n",
+        for bad in ("## Coder result: done\n", "## Skilltron result: merged\n",
                     RESULT.replace("status: proposed", "status: none"),
                     RESULT + "ghp_" + "a" * 36 + "\n"):
             with self.subTest(bad[:30]), self.assertRaises(deliver_skill.Refused):
