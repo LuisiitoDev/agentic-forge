@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collects what the Skillsmith reads (ADR-0050), so the agent needs no GitHub token or network for it.
+"""Collects what the Skilltron reads (ADR-0050), so the agent needs no GitHub token or network for it.
 
 Usage: collect_history.py [out-dir]          (default: history)
 Env:   TARGET (owner/name), ISSUES and PRS (space or comma separated numbers, either may be empty),
