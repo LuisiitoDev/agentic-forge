@@ -15,7 +15,7 @@ hand-written seed skill, and the Skillsmith's spec, configuration and input coll
     evals/cases.json         Two or three evaluation cases
 ```
 
-Proposals are written under `.github/forge/skills/_proposed/<name>/` in the Skillsmith's working copy and reach the
+Proposals are written under `.github/forge/skills/_proposed/<name>/` in the Skilltron's working copy and reach the
 engine only through a draft pull request.
 
 ## Format
@@ -46,7 +46,7 @@ fields are the engine's own and are neutral.
 | `agents` | yes | The agents that may load it: a subset of `ba`, `planner`, `coder`, `reviewer` |
 | `scope` | yes | `any`, or one target as `owner/name` |
 | `version` | yes | Integer, raised by every change |
-| `origin` | yes | `generated` (the Skillsmith) or `manual` (a person) |
+| `origin` | yes | `generated` (the Skilltron) or `manual` (a person) |
 | `source_runs` | no | The workflow run ids the pattern was drawn from |
 
 ## Refused
