@@ -9,6 +9,9 @@ or has run on GitHub.
 [ADR-0047](0047-json-result-protocol.md), ADR-0049 (Proposed, in pull request #145),
 [AGENTS.md](../../AGENTS.md) section 4.
 
+**Naming:** the proposing agent was first called the Skillsmith. The owner renamed it the Skilltron on 2026-12-11,
+because another system uses that name.
+
 ## Context
 
 The engine's agents repeat the same mistakes and the same rework across requests: a Reviewer finding that comes back,
@@ -29,7 +32,7 @@ untrusted) and invariant 6 (fail closed).
    Markdown body), with neutral extra fields, stored in the engine under `.github/forge/skills/<name>/`. Its format and
    its refusals are in the [skill spec](../skill-spec.md). A skill never changes an agent's tools, network, turns or
    writable paths: those stay in `configure_agent.py` and the approved plan ([ADR-0030](0030-the-approved-plan-is-the-scope.md)).
-2. **A new agent, the Skillsmith, proposes skills.** It runs from its own workflow, started by hand
+2. **A new agent, the Skilltron, proposes skills.** It runs from its own workflow, started by hand
    (`workflow_dispatch`), not by a request label ([ADR-0029](0029-labels-are-the-only-trigger.md) is about requests and
    is unchanged). Its capabilities are `read`, `search` and `edit` limited to its proposal directory; its network is the
    Anthropic API only; it holds no GitHub token.
@@ -51,7 +54,7 @@ untrusted) and invariant 6 (fail closed).
 7. **Rollback is git.** A skill is removed by reverting its pull request or disabled in the skill index; a repository
    variable `FORGE_SKILLS=off` disables all of them.
 8. **Order of work, one step per pull request:** this ADR and the spec; the validator with tests; the loader and one
-   hand-written seed skill, run on the sandbox; the Skillsmith spec, its configuration and the history collector; its
+   hand-written seed skill, run on the sandbox; the Skilltron spec, its configuration and the history collector; its
    workflow and the App permission; the evaluation job on the sandbox. If ADR-0049
    is accepted first, the code steps land in `src/agentic_forge/`.
 
@@ -69,7 +72,7 @@ untrusted) and invariant 6 (fail closed).
 
 - **Every agent proposes skills in its result** (an optional field in the JSON result of
   [ADR-0047](0047-json-result-protocol.md)). Cheaper, but it grows every agent's contract and job, and the proposals are
-  noisy. Kept as a later input to the Skillsmith.
+  noisy. Kept as a later input to the Skilltron.
 - **An agent writes `.claude/skills/` during a run and uses it at once.** Rejected: no human approves it (invariant 3),
   and one prompt injection would become a permanent instruction.
 - **Skills stored in each target** (for example under `.forge/skills/`). Rejected for now: target content is untrusted
