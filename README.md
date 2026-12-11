@@ -359,7 +359,8 @@ The engine can write its own skills: short playbooks, one `SKILL.md` each, that 
 - **Load:** `build_prompt.py` adds a "Playbooks you may use" list of the enabled skills in
   `.github/forge/skills/index.json` that match the agent and the target. Each skill is checked again when the prompt is
   built.
-- **Measure:** `eval_skill.py` scores a skill's `evals/cases.json` with and without it, with no model.
+- **Measure:** `eval_skill.py` scores a run against a skill's `evals/cases.json`, with and without the skill, with no
+  model. The job that runs those cases on the sandbox is not built yet.
 - **Turn off:** set `enabled: false` for one skill in the index, revert its pull request, or set `FORGE_SKILLS=off`
   for all of them.
 
