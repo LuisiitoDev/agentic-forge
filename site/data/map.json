@@ -1,0 +1,239 @@
+{
+  "generated": "",
+  "commit": "",
+  "agents": [
+    {
+      "id": "ba",
+      "spec": ".github/forge/agents/ba.md",
+      "workflow": ".github/workflows/forge-ba-claude.yml",
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "denied": [
+        "WebFetch",
+        "WebSearch",
+        "Read(//proc/**)",
+        "Bash(printenv:*)",
+        "Bash(env:*)",
+        "Bash(curl:*)",
+        "Bash(wget:*)"
+      ],
+      "network": [
+        "api.anthropic.com"
+      ],
+      "turns": 20,
+      "writes": false,
+      "skills": []
+    },
+    {
+      "id": "planner",
+      "spec": ".github/forge/agents/planner.md",
+      "workflow": ".github/workflows/forge-planner-claude.yml",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "Bash"
+      ],
+      "denied": [
+        "WebFetch",
+        "WebSearch",
+        "Read(//proc/**)",
+        "Bash(printenv:*)",
+        "Bash(env:*)",
+        "Bash(curl:*)",
+        "Bash(wget:*)"
+      ],
+      "network": [
+        "api.anthropic.com"
+      ],
+      "turns": 40,
+      "writes": true,
+      "skills": []
+    },
+    {
+      "id": "coder",
+      "spec": ".github/forge/agents/coder.md",
+      "workflow": ".github/workflows/forge-coder-claude.yml",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "Bash"
+      ],
+      "denied": [
+        "WebFetch",
+        "WebSearch",
+        "Read(//proc/**)",
+        "Bash(printenv:*)",
+        "Bash(env:*)",
+        "Bash(curl:*)",
+        "Bash(wget:*)"
+      ],
+      "network": [
+        "api.anthropic.com",
+        "registry.npmjs.org",
+        "registry.yarnpkg.com",
+        "api.nuget.org",
+        "www.nuget.org",
+        "dotnetcli.azureedge.net",
+        "builds.dotnet.microsoft.com",
+        "pypi.org",
+        "files.pythonhosted.org"
+      ],
+      "turns": 60,
+      "writes": true,
+      "skills": [
+        "react-test-conventions"
+      ]
+    },
+    {
+      "id": "reviewer",
+      "spec": ".github/forge/agents/reviewer.md",
+      "workflow": ".github/workflows/forge-reviewer-claude.yml",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "denied": [
+        "WebFetch",
+        "WebSearch",
+        "Read(//proc/**)",
+        "Bash(printenv:*)",
+        "Bash(env:*)"
+      ],
+      "network": [
+        "api.anthropic.com",
+        "api.github.com",
+        "github.com",
+        "registry.npmjs.org",
+        "registry.yarnpkg.com",
+        "api.nuget.org",
+        "www.nuget.org",
+        "dotnetcli.azureedge.net",
+        "builds.dotnet.microsoft.com",
+        "pypi.org",
+        "files.pythonhosted.org"
+      ],
+      "turns": 40,
+      "writes": false,
+      "skills": [
+        "react-test-conventions"
+      ]
+    },
+    {
+      "id": "skilltron",
+      "spec": ".github/forge/agents/skilltron.md",
+      "workflow": ".github/workflows/forge-skilltron-claude.yml",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write"
+      ],
+      "denied": [
+        "WebFetch",
+        "WebSearch",
+        "Read(//proc/**)",
+        "Bash(printenv:*)",
+        "Bash(env:*)",
+        "Bash(curl:*)",
+        "Bash(wget:*)"
+      ],
+      "network": [
+        "api.anthropic.com"
+      ],
+      "turns": 30,
+      "writes": true,
+      "skills": []
+    }
+  ],
+  "skills": [
+    {
+      "name": "react-test-conventions",
+      "description": "How to add or change frontend tests in multiverse-explorer, a Vite and React app tested with Vitest and Testing Library",
+      "agents": [
+        "coder",
+        "reviewer"
+      ],
+      "scope": "LuisiitoDev/multiverse-explorer",
+      "version": "1",
+      "origin": "manual",
+      "indexed": true,
+      "enabled": true,
+      "valid": true,
+      "problem": "",
+      "evals": false
+    }
+  ],
+  "mcp": {
+    "servers": [],
+    "files": []
+  },
+  "workflows": [
+    {
+      "file": ".github/workflows/forge-agent-claude.yml",
+      "name": "forge-agent-claude",
+      "summary": "Reusable workflow: one Forge agent on Claude Code, inside the AWF firewall, authenticated with the OAuth token of `claude setup-token` (secret CLAUDE_CODE_OAUTH_TOKEN)."
+    },
+    {
+      "file": ".github/workflows/forge-ba-claude.yml",
+      "name": "forge-ba-claude",
+      "summary": "The ba agent on Claude Code (see forge-agent-claude.yml and ADR-0022)."
+    },
+    {
+      "file": ".github/workflows/forge-coder-claude.yml",
+      "name": "forge-coder-claude",
+      "summary": "The coder agent on Claude Code (see forge-agent-claude.yml and ADR-0022)."
+    },
+    {
+      "file": ".github/workflows/forge-dashboard.yml",
+      "name": "forge-dashboard",
+      "summary": "Publishes the status page in site/ to GitHub Pages."
+    },
+    {
+      "file": ".github/workflows/forge-intake.yml",
+      "name": "forge-intake",
+      "summary": "Intake for the Forge pipeline (ADR-0015, docs/intake-spec.md)."
+    },
+    {
+      "file": ".github/workflows/forge-orchestrator.yml",
+      "name": "forge-orchestrator",
+      "summary": "Deterministic routing for the Forge pipeline."
+    },
+    {
+      "file": ".github/workflows/forge-planner-claude.yml",
+      "name": "forge-planner-claude",
+      "summary": "The planner agent on Claude Code (see forge-agent-claude.yml and ADR-0022)."
+    },
+    {
+      "file": ".github/workflows/forge-preflight.yml",
+      "name": "forge-preflight",
+      "summary": "Pre-flight check of the engine and one target (docs/first-run-checklist.md)."
+    },
+    {
+      "file": ".github/workflows/forge-reviewer-claude.yml",
+      "name": "forge-reviewer-claude",
+      "summary": "The reviewer agent on Claude Code (see forge-agent-claude.yml and ADR-0022)."
+    },
+    {
+      "file": ".github/workflows/forge-skilltron-claude.yml",
+      "name": "forge-skilltron-claude",
+      "summary": "The Skilltron (ADR-0050): reads the engine's own results from chosen requests in one target and proposes at most one skill, as a draft pull request in this repository."
+    }
+  ]
+}

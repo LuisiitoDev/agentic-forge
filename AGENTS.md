@@ -38,7 +38,8 @@ AGENTS.md                 This file
   forge/intake.py         Python original: the behavioural reference, not run by any workflow (ADR-0035)
   forge/agent_yaml.py     Python reader of the agents' result YAML; must agree with orchestrate.cs
   forge/preflight.py      Read-only configuration check, run by workflows/forge-preflight.yml
-  forge/dashboard/        build_status.py: the data of the status page, from the agent runs
+  forge/dashboard/        build_status.py: the request data of the status page, from the agent runs;
+                          build_map.py: the engine map (agents, skills, MCP servers, workflows), from the engine's files
   forge/app-manifest.json GitHub App manifest (no webhook)
   forge/templates/        Caller workflow a target copies
   forge/claude/           Python scripts of the Claude agent workflows (request, prompt, model router, guard,
@@ -50,7 +51,7 @@ AGENTS.md                 This file
   workflows/forge-intake.yml         Reusable intake workflow the targets call (ADR-0015)
   workflows/forge-preflight.yml      Read-only configuration check, run by hand
   workflows/forge-dashboard.yml      Builds the status data and deploys site/ to GitHub Pages
-site/                     Status page (static HTML; data/runs.json is generated at deploy)
+site/                     Status page (static HTML; data/runs.json and data/map.json are generated at deploy)
 docs/
   README.md               Index, reading order, decision status
   vision-and-scope.md     Problem, principles, scope, open questions

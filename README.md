@@ -342,8 +342,14 @@ request with the state of BA, Planner, Coder and Reviewer, a link to each run an
 - Data: `.github/forge/dashboard/build_status.py` reads the runs of the `forge-*-claude` workflows with `gh` and writes
   `site/data/runs.json`. It reflects GitHub Actions only, no model runs in it. A request shows *Esperando humano* when
   the Reviewer passed; the merge itself is not tracked.
-- Refresh: every 15 minutes, on a push to `main` that changes `site/` or the script, or by hand. The page reloads
-  the data every minute.
+- Engine map: below the requests, the page shows the request flow, the skill flow, each agent (model level, tools,
+  network allowlist, turns, whether it proposes changes, the skills it gets), every skill (enabled, valid, agents,
+  scope), the MCP servers the engine declares to its agents (none today, [ADR-0025](docs/decisions/0025-scope-claude-only.md))
+  and the workflows. `.github/forge/dashboard/build_map.py` writes it to `site/data/map.json` from the engine's own
+  files on the deployed commit (`configure_agent.py`, `choose_model.py`, `skills/`, `validate_skill.py`); nothing in it
+  is typed by hand.
+- Refresh: every 15 minutes, on a push to `main` that changes `site/`, the dashboard scripts, the agents, the skills,
+  the Claude scripts, the actions or the workflows, or by hand. The page reloads the request data every minute.
 - Setup: Settings → Pages → Source = **GitHub Actions**.
 
 ### Self-generated skills
