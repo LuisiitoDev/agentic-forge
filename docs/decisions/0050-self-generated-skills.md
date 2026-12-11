@@ -9,7 +9,7 @@ or has run on GitHub.
 [ADR-0047](0047-json-result-protocol.md), ADR-0049 (Proposed, in pull request #145),
 [AGENTS.md](../../AGENTS.md) section 4.
 
-**Naming:** the proposing agent was first called the Skilltron. The owner renamed it the Skilltron on 2026-12-11,
+**Naming:** the proposing agent was first called the Skillsmith. The owner renamed it the Skilltron on 2026-12-11,
 because another system uses that name.
 
 ## Context
