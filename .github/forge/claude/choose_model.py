@@ -10,6 +10,7 @@ engine's own data (the trusted results, the plan, the pull request), never on te
   - Planner: opus on a replan (the Reviewer asked for changes)
   - Reviewer: opus when the plan touches a sensitive path
   - BA: haiku always
+  - Skilltron: sonnet always (ADR-0050)
 FORGE_MODEL_<AGENT> (a repository variable) pins a level. An unknown value is an error: it never falls back silently.
 """
 import importlib.util
@@ -25,7 +26,7 @@ _yaml = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_yaml)
 
 MODELS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
-BASE = {"ba": "haiku", "planner": "sonnet", "coder": "sonnet", "reviewer": "sonnet"}
+BASE = {"ba": "haiku", "planner": "sonnet", "coder": "sonnet", "reviewer": "sonnet", "skilltron": "sonnet"}
 CODER_APP_OPUS = 6          # first estimate: a plan with six or more application tasks gets the bigger model
 
 

@@ -1,0 +1,171 @@
+name: forge-skilltron-claude
+# The Skilltron (ADR-0050): reads the engine's own results from chosen requests in one target and proposes at most
+# one skill, as a draft pull request in this repository. Started by hand. A person's merge is the approval.
+#   agent job   collects the results with a read-only token, runs Claude with no GitHub access, and collects the files.
+#   deliver job validates the proposal and opens the draft pull request. Only it can write, and only to this repository.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target repository the results come from, owner/name"
+        required: true
+        type: string
+      target_repo_name:
+        description: "Target repository name without the owner"
+        required: true
+        type: string
+      issues:
+        description: "Request issue numbers to learn from, separated by spaces"
+        required: false
+        type: string
+        default: ""
+      prs:
+        description: "Plan pull request numbers to learn from, separated by spaces"
+        required: false
+        type: string
+        default: ""
+permissions: {}
+concurrency:
+  group: forge-skilltron
+  cancel-in-progress: false
+run-name: "forge-skilltron-claude ${{ inputs.target }}"
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the engine (prompts, scripts and skills)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: engine
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure the agent
+        id: cfg
+        env:
+          AGENT: skilltron
+        run: python3 engine/.github/forge/claude/configure_agent.py
+
+      - name: Derive the target owner
+        id: owner
+        env:
+          TARGET: ${{ inputs.target }}
+        run: echo "owner=${TARGET%%/*}" >> "$GITHUB_OUTPUT"
+
+      # Read-only token, scoped to the one target repository, used only to collect results before the agent starts.
+      - name: Generate a read-only GitHub App token
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.FORGE_APP_ID }}
+          private-key: ${{ secrets.FORGE_APP_KEY }}
+          owner: ${{ steps.owner.outputs.owner }}
+          repositories: ${{ inputs.target_repo_name }}
+          permission-issues: read
+          permission-pull-requests: read
+
+      - name: Collect the results
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TARGET: ${{ inputs.target }}
+          ISSUES: ${{ inputs.issues }}
+          PRS: ${{ inputs.prs }}
+          FORGE_BOT_LOGIN: ${{ vars.FORGE_BOT_LOGIN }}
+          ENGINE_DIR: engine
+        run: python3 engine/.github/forge/claude/collect_history.py history
+
+      - name: Choose the model
+        id: model
+        env:
+          AGENT: skilltron
+          FORGE_MODEL_SKILLTRON: ${{ vars.FORGE_MODEL_SKILLTRON }}
+        run: python3 engine/.github/forge/claude/choose_model.py
+
+      - name: Build the prompt
+        env:
+          TARGET: ${{ inputs.target }}
+          ENGINE_DIR: engine
+          HISTORY_DIR: history
+        run: python3 engine/.github/forge/claude/build_skilltron_prompt.py > prompt.md
+
+      # A pristine copy of the engine, to tell what the agent wrote without trusting engine/.git.
+      - name: Snapshot the engine
+        run: mkdir .claude-base && tar --exclude=.git -C engine -cf - . | tar -C .claude-base -xf -
+
+      - name: Run Claude Code
+        uses: ./engine/.github/actions/claude-awf
+        with:
+          oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt-file: prompt.md
+          model: ${{ steps.model.outputs.model }}
+          allowed-tools: ${{ steps.cfg.outputs.tools }}
+          disallowed-tools: ${{ steps.cfg.outputs.disallowed }}
+          allow-domains: ${{ steps.cfg.outputs.domains }}
+          max-turns: ${{ steps.cfg.outputs.turns }}
+          output-file: result.md
+          github-token: ""
+
+      - name: Collect what the agent wrote
+        run: |
+          mkdir -p artifacts
+          python3 .claude-base/.github/forge/claude/collect_changes.py .claude-base engine artifacts/changes.patch artifacts/names.txt
+          cp result.md artifacts/result.md
+
+      - name: Upload the result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skilltron-result
+          path: artifacts
+          retention-days: 7
+
+  deliver:
+    needs: agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Checkout the engine (scripts)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: engine
+          fetch-depth: 1
+          persist-credentials: false
+
+      # The only write token of this workflow: this repository only, contents and pull requests.
+      - name: Generate a GitHub App token that can write to the engine
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.FORGE_APP_ID }}
+          private-key: ${{ secrets.FORGE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout the engine to publish to
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          token: ${{ steps.app.outputs.token }}
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Download the result
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: skilltron-result
+          path: artifacts
+
+      - name: Deliver
+        env:
+          ART: artifacts
+          REPO_DIR: repo
+          REPOSITORY: ${{ github.repository }}
+          TARGET: ${{ inputs.target }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 engine/.github/forge/claude/deliver_skill.py
