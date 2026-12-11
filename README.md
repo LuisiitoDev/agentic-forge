@@ -237,7 +237,8 @@ the approval is refused, the engine removes the label and comments with the reas
 
 Two kinds of workflow run a request: the agent workflows and the orchestrator. `forge-intake` receives the events
 from the targets ([ADR-0015](docs/decisions/0015-reusable-workflow-intake.md)); `forge-preflight` and `forge-dashboard`
-are tools around the pipeline ([Preflight](#preflight), [Status page](#status-page)).
+are tools around the pipeline ([Preflight](#preflight), [Status page](#status-page)). `forge-skilltron` proposes new
+skills for the agents and runs only by hand ([Self-generated skills](#self-generated-skills)).
 
 **Agent workflows** (`.github/workflows/forge-<agent>-claude.yml`, one per agent, all calling
 `forge-agent-claude.yml`) run one agent each, on Claude Code inside AWF, the firewall of GitHub's agentic workflows
@@ -295,7 +296,8 @@ approved.
 | `FORGE_SENSITIVE_PATHS` | variable, optional | Path prefixes (comma or newline separated). A plan that touches one needs an approver with the admin or maintain role |
 | `CLAUDE_CODE_OAUTH_TOKEN` | secret | The OAuth token of `claude setup-token`. Every agent runs on it, inside AWF ([ADR-0022](docs/decisions/0022-all-agents-on-claude-in-awf.md)) |
 | `FORGE_TOKEN_BUDGET` | variable, optional | Seconds before a long wait is handed off to a new orchestrator run. Default and maximum 3300; lower it only to test the hand-off ([ADR-0028](docs/decisions/0028-orchestrator-hands-off-long-waits.md)) |
-| `FORGE_MODEL_BA`, `FORGE_MODEL_PLANNER`, `FORGE_MODEL_CODER`, `FORGE_MODEL_REVIEWER` | variables, optional | Pin an agent to `haiku`, `sonnet` or `opus`, over the router. An unknown value fails the run ([ADR-0027](docs/decisions/0027-model-router.md)) |
+| `FORGE_MODEL_BA`, `FORGE_MODEL_PLANNER`, `FORGE_MODEL_CODER`, `FORGE_MODEL_REVIEWER`, `FORGE_MODEL_SKILLTRON` | variables, optional | Pin an agent to `haiku`, `sonnet` or `opus`, over the router. An unknown value fails the run ([ADR-0027](docs/decisions/0027-model-router.md)) |
+| `FORGE_SKILLS` | variable, optional | `off` stops every skill from loading into the agents' prompts. Default: on ([ADR-0050](docs/decisions/0050-self-generated-skills.md)) |
 
 A target sets only the secret `FORGE_DISPATCH_TOKEN` (Actions: write on this repository, or nothing when it is an
 organization secret), plus the GitHub App and the caller workflow. See [target repositories](docs/target-repositories.md).
@@ -312,6 +314,7 @@ counts (trusted results, the plan, the PR), never text the requester wrote.
 | Planner | Sonnet | It replans after the Reviewer asked for changes |
 | Coder | Sonnet | The plan has 6 or more application tasks, touches a sensitive path, or is a replan |
 | Reviewer | Sonnet | The plan touches a sensitive path |
+| Skilltron | Sonnet | Never |
 
 ### Defenses against prompt injection
 
@@ -342,6 +345,25 @@ request with the state of BA, Planner, Coder and Reviewer, a link to each run an
 - Refresh: every 15 minutes, on a push to `main` that changes `site/` or the script, or by hand. The page reloads
   the data every minute.
 - Setup: Settings → Pages → Source = **GitHub Actions**.
+
+### Self-generated skills
+
+The engine can write its own skills: short playbooks, one `SKILL.md` each, that the agents read before they work
+([ADR-0050](docs/decisions/0050-self-generated-skills.md), [skill spec](docs/skill-spec.md)).
+
+- **Propose:** run `forge-skilltron-claude` by hand (Actions, Run workflow) with a target and the issue or pull request
+  numbers to learn from. The Skilltron agent reads only the engine bot's results from them, with no GitHub access, and
+  drafts at most one skill. The deliver job validates it (`validate_skill.py`: format, size, no credentials or hidden
+  text, evaluation cases) and opens a **draft** pull request on `forge/skill/<name>` in this repository.
+- **Approve:** a human merge is the only approval. Nothing loads before the merge.
+- **Load:** `build_prompt.py` adds a "Playbooks you may use" list of the enabled skills in
+  `.github/forge/skills/index.json` that match the agent and the target. Each skill is checked again when the prompt is
+  built.
+- **Measure:** `eval_skill.py` scores a skill's `evals/cases.json` with and without it, with no model.
+- **Turn off:** set `enabled: false` for one skill in the index, revert its pull request, or set `FORGE_SKILLS=off`
+  for all of them.
+
+Setup: the engine's GitHub App must also be installed on this repository, with contents and pull requests write.
 
 ### Working on the workflows
 
